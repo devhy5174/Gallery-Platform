@@ -48,6 +48,7 @@ function DevApp() {
         <SetupScreen
           onComplete={handleSetupComplete}
           initialData={exhibition.artworks.length > 0 ? exhibition : undefined}
+          onBack={() => setScreen("entry")}
         />
       )}
 

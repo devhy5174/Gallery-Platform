@@ -35,6 +35,14 @@ export const MOVE_BOUNDS = {
   minZ: -12.0, maxZ: 12.0,
 } as const;
 
+/** 방명록 테이블 위치 (방 중앙) */
+export const TABLE_POSITION: [number, number, number] = [0, 0, 7];
+
+export const TABLE_VIEWPOINT = {
+  position: [0, 1.7, 4.0] as [number, number, number],
+  lookAt:   [0, 0.85, 7]  as [number, number, number],
+};
+
 /** 미디어 룸 문 위치 — 왼쪽 벽 뒤편 (z = -10) */
 export const DOOR_ZONE = {
   x: -6,

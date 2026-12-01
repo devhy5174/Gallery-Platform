@@ -47,6 +47,10 @@ interface Props {
   onPrevArtwork?: () => void;
   onNextArtwork?: () => void;
   onCelebrate?: () => void;
+  tableView?: boolean;
+  onGiveFlower?: () => void;
+  onOpenGuestbook?: () => void;
+  onLeaveTable?: () => void;
 }
 
 export default function GalleryHUD({
@@ -63,12 +67,33 @@ export default function GalleryHUD({
   onPrevArtwork,
   onNextArtwork,
   onCelebrate,
+  tableView = false,
+  onGiveFlower,
+  onOpenGuestbook,
+  onLeaveTable,
 }: Props) {
   const [navOpen, setNavOpen] = useState(false);
   const handleExit = () => {
     if (document.pointerLockElement) document.exitPointerLock();
     onExit();
   };
+
+  // ── 테이블 뷰 HUD (모바일/PC 공통) ─────────────────────────
+  if (tableView && !isModalOpen) {
+    return (
+      <div className="gallery-table-nav">
+        <button className="gallery-table-nav__back" onClick={onLeaveTable}>
+          ← 돌아가기
+        </button>
+        <button className="gallery-table-nav__book" onClick={onOpenGuestbook}>
+          📖 방명록
+        </button>
+        <button className="gallery-table-nav__give" onClick={onGiveFlower}>
+          🌸 꽃 선물하기
+        </button>
+      </div>
+    );
+  }
 
   // ── 모바일 HUD ──────────────────────────────────────────
   if (isMobile) {

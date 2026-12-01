@@ -10,7 +10,7 @@
 import { useRef, useEffect, useCallback } from "react";
 import { useThree, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { MOVE_BOUNDS, DOOR_ZONE, CAMERA_INITIAL } from "./constants";
+import { MOVE_BOUNDS, DOOR_ZONE, CAMERA_INITIAL, TABLE_VIEWPOINT } from "./constants";
 import { dpadStore } from "./dpadStore";
 import type { Viewpoint } from "../../utils/slotMapper";
 
@@ -27,6 +27,7 @@ interface Props {
   artworkIdx: number;
   viewpoints: Viewpoint[];
   isModalOpen: boolean;
+  tableView: boolean;
 }
 
 export default function GalleryControlsMobile({
@@ -36,6 +37,7 @@ export default function GalleryControlsMobile({
   artworkIdx,
   viewpoints,
   isModalOpen,
+  tableView,
 }: Props) {
   const { camera, scene } = useThree();
   const nearDoorRef = useRef(false);
@@ -124,6 +126,34 @@ export default function GalleryControlsMobile({
       elapsed: 0, duration: 1.8,
     };
   }, [artworkIdx]);
+
+  // tableView 카메라 애니메이션
+  const tableViewPrev = useRef(false);
+  useEffect(() => {
+    if (tableViewPrev.current === tableView) return;
+    tableViewPrev.current = tableView;
+    const cam = cameraRef.current;
+    const startPos = cam.position.clone();
+    const startQuat = cam.quaternion.clone();
+    const makeQuat = (pos: THREE.Vector3, lookAt: THREE.Vector3) => {
+      const m = new THREE.Matrix4();
+      m.lookAt(pos, lookAt, new THREE.Vector3(0, 1, 0));
+      return new THREE.Quaternion().setFromRotationMatrix(m);
+    };
+    if (tableView) {
+      const targetPos = new THREE.Vector3(...TABLE_VIEWPOINT.position);
+      destinationRef.current = null;
+      vpAnim.current = { startPos, startQuat, targetPos,
+        targetQuat: makeQuat(targetPos, new THREE.Vector3(...TABLE_VIEWPOINT.lookAt)),
+        elapsed: 0, duration: 1.6 };
+    } else {
+      const targetPos = new THREE.Vector3(...CAMERA_INITIAL.position);
+      destinationRef.current = null;
+      vpAnim.current = { startPos, startQuat, targetPos,
+        targetQuat: makeQuat(targetPos, new THREE.Vector3(0, 1.7, -1)),
+        elapsed: 0, duration: 1.6 };
+    }
+  }, [tableView]);
 
   const handleTap = useCallback(
     (clientX: number, clientY: number) => {

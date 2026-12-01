@@ -1,5 +1,15 @@
 export type AppScreen = "setup" | "entry" | "gallery" | "media-room" | "payment" | "signup";
 
+export type FlowerType = "rose" | "tulip" | "cherry" | "sunflower" | "chrysanthemum" | "bouquet";
+
+export interface FlowerEntry {
+  id: string;
+  type: FlowerType;
+  message: string;
+  createdAt: number;
+  rotation: number; // -12 ~ 12 deg (3D 살짝 기울기용)
+}
+
 export interface ArtworkItem {
   id: string;        // 로컬 React key
   dbId?: string;     // Supabase artworks.id (로드된 경우)

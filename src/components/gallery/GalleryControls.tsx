@@ -10,7 +10,7 @@ import { useRef, useEffect } from "react";
 import { useThree, useFrame } from "@react-three/fiber";
 import { PointerLockControls } from "@react-three/drei";
 import * as THREE from "three";
-import { MOVE_BOUNDS, DOOR_ZONE, CAMERA_INITIAL } from "./constants";
+import { MOVE_BOUNDS, DOOR_ZONE, CAMERA_INITIAL, TABLE_VIEWPOINT } from "./constants";
 import type { Viewpoint } from "../../utils/slotMapper";
 
 const MOVE_SPEED = 4.5;
@@ -25,6 +25,7 @@ interface Props {
   onNearDoor: (near: boolean) => void;
   artworkIdx: number;
   viewpoints: Viewpoint[];
+  tableView: boolean;
 }
 
 export default function GalleryControls({
@@ -35,6 +36,7 @@ export default function GalleryControls({
   onNearDoor,
   artworkIdx,
   viewpoints,
+  tableView,
 }: Props) {
   const { camera } = useThree();
   const cameraRef = useRef(camera);
@@ -80,6 +82,33 @@ export default function GalleryControls({
       targetQuat: makeQuat(targetPos, new THREE.Vector3(...vp.lookAt)),
       elapsed: 0, duration: 1.8 };
   }, [artworkIdx]);
+
+  // 테이블 뷰 카메라 애니메이션
+  const tableViewPrev = useRef(false);
+  useEffect(() => {
+    if (tableViewPrev.current === tableView) return;
+    tableViewPrev.current = tableView;
+    if (tableView && document.pointerLockElement) document.exitPointerLock();
+    const cam = cameraRef.current;
+    const startPos = cam.position.clone();
+    const startQuat = cam.quaternion.clone();
+    const makeQuat = (pos: THREE.Vector3, lookAt: THREE.Vector3) => {
+      const m = new THREE.Matrix4();
+      m.lookAt(pos, lookAt, new THREE.Vector3(0, 1, 0));
+      return new THREE.Quaternion().setFromRotationMatrix(m);
+    };
+    if (tableView) {
+      const targetPos = new THREE.Vector3(...TABLE_VIEWPOINT.position);
+      vpAnim.current = { startPos, startQuat, targetPos,
+        targetQuat: makeQuat(targetPos, new THREE.Vector3(...TABLE_VIEWPOINT.lookAt)),
+        elapsed: 0, duration: 1.6 };
+    } else {
+      const targetPos = new THREE.Vector3(...CAMERA_INITIAL.position);
+      vpAnim.current = { startPos, startQuat, targetPos,
+        targetQuat: makeQuat(targetPos, new THREE.Vector3(0, 1.7, -1)),
+        elapsed: 0, duration: 1.6 };
+    }
+  }, [tableView]);
 
   const lookingAtRef = useRef<string | null>(null);
   /** 문 근처 여부 */
@@ -211,6 +240,6 @@ export default function GalleryControls({
     camera.position.y = EYE_HEIGHT;
   });
 
-  // 투어 모드에서는 포인터 락 비활성
-  return artworkIdx < 0 ? <PointerLockControls ref={controlsRef} /> : null;
+  // 투어 모드 또는 테이블 뷰에서는 포인터 락 비활성
+  return artworkIdx < 0 && !tableView ? <PointerLockControls ref={controlsRef} /> : null;
 }

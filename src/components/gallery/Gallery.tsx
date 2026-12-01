@@ -8,13 +8,17 @@ import { Canvas } from "@react-three/fiber";
 import GalleryLights from "./GalleryLights";
 import GalleryRoom from "./GalleryRoom";
 import GalleryArtworks from "./GalleryArtworks";
+import GalleryFlowerTable from "./GalleryFlowerTable";
 import GalleryControls from "./GalleryControls";
 import GalleryControlsMobile from "./GalleryControlsMobile";
 import GalleryHUD from "./GalleryHUD";
 import ArtworkModal from "./ArtworkModal";
+import FlowerModal from "./FlowerModal";
+import GuestbookModal from "./GuestbookModal";
 import { CAMERA_INITIAL } from "./constants";
 import { generateViewpoints } from "../../utils/slotMapper";
 import type { ArtworkData } from "./artworkData";
+import type { FlowerEntry } from "../../types";
 import "./Gallery.css";
 
 interface Props {
@@ -46,6 +50,10 @@ export default function Gallery({ artworks, exhibitionTitle, onExit, onEnterMedi
   const [nearDoor, setNearDoor] = useState(false);
   const [selectedArtwork, setSelectedArtwork] = useState<ArtworkData | null>(null);
   const [artworkIdx, setArtworkIdx] = useState(-1);
+  const [tableView, setTableView] = useState(false);
+  const [flowerModalOpen, setFlowerModalOpen] = useState(false);
+  const [guestbookOpen, setGuestbookOpen] = useState(false);
+  const [flowers, setFlowers] = useState<FlowerEntry[]>([]);
 
   const viewpoints = generateViewpoints(artworks);
 
@@ -93,6 +101,7 @@ export default function Gallery({ artworks, exhibitionTitle, onExit, onEnterMedi
         <GalleryLights />
         <GalleryRoom />
         <GalleryArtworks artworks={artworks} exhibitionTitle={exhibitionTitle} />
+        <GalleryFlowerTable flowers={flowers} />
 
         {isMobile ? (
           <GalleryControlsMobile
@@ -101,7 +110,8 @@ export default function Gallery({ artworks, exhibitionTitle, onExit, onEnterMedi
             onNearDoor={setNearDoor}
             artworkIdx={artworkIdx}
             viewpoints={viewpoints}
-            isModalOpen={!!selectedArtwork}
+            isModalOpen={!!selectedArtwork || flowerModalOpen || guestbookOpen}
+            tableView={tableView}
           />
         ) : (
           <GalleryControls
@@ -112,6 +122,7 @@ export default function Gallery({ artworks, exhibitionTitle, onExit, onEnterMedi
             onNearDoor={setNearDoor}
             artworkIdx={artworkIdx}
             viewpoints={viewpoints}
+            tableView={tableView}
           />
         )}
       </Canvas>
@@ -122,17 +133,37 @@ export default function Gallery({ artworks, exhibitionTitle, onExit, onEnterMedi
         lookingAt={lookingAt}
         nearDoor={nearDoor}
         onExit={onExit}
-        isModalOpen={!!selectedArtwork}
+        isModalOpen={!!selectedArtwork || flowerModalOpen || guestbookOpen}
         artworkIdx={artworkIdx}
         artworkTotal={viewpoints.length}
         onActivateTour={handleActivateTour}
         onReturnToStart={handleReturnToStart}
         onPrevArtwork={handlePrevArtwork}
         onNextArtwork={handleNextArtwork}
+        onCelebrate={() => { setTableView(true); setArtworkIdx(-1); }}
+        tableView={tableView}
+        onGiveFlower={() => setFlowerModalOpen(true)}
+        onOpenGuestbook={() => setGuestbookOpen(true)}
+        onLeaveTable={() => setTableView(false)}
       />
 
       {selectedArtwork && (
         <ArtworkModal artwork={selectedArtwork} onClose={() => setSelectedArtwork(null)} />
+      )}
+
+      {flowerModalOpen && (
+        <FlowerModal
+          totalFlowers={flowers.length}
+          onGive={(entry) => setFlowers((prev) => [...prev, entry])}
+          onClose={() => setFlowerModalOpen(false)}
+        />
+      )}
+
+      {guestbookOpen && (
+        <GuestbookModal
+          flowers={flowers}
+          onClose={() => setGuestbookOpen(false)}
+        />
       )}
     </div>
   );

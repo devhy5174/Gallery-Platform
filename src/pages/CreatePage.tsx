@@ -55,6 +55,7 @@ export default function CreatePage() {
         <SetupScreen
           onComplete={handleSetupComplete}
           initialData={localExhibition ?? undefined}
+          onBack={() => navigate("/")}
         />
       )}
 

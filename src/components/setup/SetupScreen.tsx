@@ -11,6 +11,7 @@ import "./SetupScreen.css";
 interface Props {
   onComplete: (data: ExhibitionData) => void;
   initialData?: ExhibitionData;
+  onBack?: () => void;
 }
 
 const SLOT_LABELS: Record<string, string> = {
@@ -32,7 +33,7 @@ function generateId() {
   return Math.random().toString(36).slice(2, 10);
 }
 
-export default function SetupScreen({ onComplete, initialData }: Props) {
+export default function SetupScreen({ onComplete, initialData, onBack }: Props) {
   const [title, setTitle] = useState(initialData?.title ?? "");
   const [description, setDescription] = useState(initialData?.description ?? "");
   const [artworks, setArtworks] = useState<ArtworkItem[]>(initialData?.artworks ?? []);
@@ -168,6 +169,9 @@ export default function SetupScreen({ onComplete, initialData }: Props) {
   return (
     <div className="setup">
       <header className="setup-header">
+        {onBack && (
+          <button className="setup-header__back" onClick={onBack}>← 돌아가기</button>
+        )}
         <div className="setup-header__logo">
           <span className="setup-header__seal">전</span>
           <span className="setup-header__title">나만의 온라인 전시관</span>
