@@ -33,6 +33,8 @@ function generateId() {
   return Math.random().toString(36).slice(2, 10);
 }
 
+type MobileTab = "photos" | "info" | "artworks";
+
 export default function SetupScreen({ onComplete, initialData, onBack }: Props) {
   const [title, setTitle] = useState(initialData?.title ?? "");
   const [description, setDescription] = useState(initialData?.description ?? "");
@@ -40,6 +42,7 @@ export default function SetupScreen({ onComplete, initialData, onBack }: Props) 
   const [selectedId, setSelectedId] = useState<string | null>(initialData?.artworks[0]?.id ?? null);
   const [isDragOver, setIsDragOver] = useState(false);
   const [dragOverId, setDragOverId] = useState<string | null>(null);
+  const [mobileTab, setMobileTab] = useState<MobileTab>("photos");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const dragIdRef = useRef<string | null>(null);
 
@@ -68,6 +71,7 @@ export default function SetupScreen({ onComplete, initialData, onBack }: Props) 
       if (!selectedId && newItems.length > 0) setSelectedId(newItems[0].id);
       return updated;
     });
+    setMobileTab("photos");
   }, [artworks.length, selectedId]);
 
   const handleFileInput = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -178,9 +182,37 @@ export default function SetupScreen({ onComplete, initialData, onBack }: Props) 
         </div>
       </header>
 
+      {/* 모바일 탭 바 — 데스크톱에서는 CSS로 숨김 */}
+      <nav className="setup-tabs">
+        <button
+          className={`setup-tabs__btn${mobileTab === "photos" ? " setup-tabs__btn--active" : ""}`}
+          onClick={() => setMobileTab("photos")}
+        >
+          사진 추가
+          {artworks.length > 0 && (
+            <span className="setup-tabs__badge">{artworks.length}</span>
+          )}
+        </button>
+        <button
+          className={`setup-tabs__btn${mobileTab === "info" ? " setup-tabs__btn--active" : ""}`}
+          onClick={() => setMobileTab("info")}
+        >
+          전시 정보
+        </button>
+        <button
+          className={`setup-tabs__btn${mobileTab === "artworks" ? " setup-tabs__btn--active" : ""}${artworks.length === 0 ? " setup-tabs__btn--disabled" : ""}`}
+          onClick={() => artworks.length > 0 && setMobileTab("artworks")}
+        >
+          작품 정보
+          {artworks.length > 0 && (
+            <span className="setup-tabs__badge setup-tabs__badge--muted">{artworks.length}</span>
+          )}
+        </button>
+      </nav>
+
       <main className="setup-main">
         {/* ── 왼쪽: 전시 정보 ── */}
-        <section className="setup-info">
+        <section className={`setup-info${mobileTab !== "info" && mobileTab !== "artworks" ? " setup-section--mobile-hidden" : ""}`}>
           <h2 className="setup-section-title">전시 정보</h2>
 
           <div className="setup-field">
@@ -207,9 +239,9 @@ export default function SetupScreen({ onComplete, initialData, onBack }: Props) 
             />
           </div>
 
-          {/* 전체 작품 정보 편집 */}
+          {/* 전체 작품 정보 편집 — 모바일에선 artworks 탭에서만 표시 */}
           {artworks.length > 0 && (
-            <div className="setup-artwork-list">
+            <div className={`setup-artwork-list${mobileTab === "info" ? " setup-artwork-list--mobile-hidden" : ""}`}>
               <h3 className="setup-section-title setup-section-title--sm">
                 작품 정보 <span className="setup-artwork-list__count">{artworks.length}점</span>
               </h3>
@@ -255,7 +287,7 @@ export default function SetupScreen({ onComplete, initialData, onBack }: Props) 
         </section>
 
         {/* ── 오른쪽: 사진 업로드 & 그리드 ── */}
-        <section className="setup-photos">
+        <section className={`setup-photos${mobileTab !== "photos" ? " setup-section--mobile-hidden" : ""}`}>
           <div className="setup-photos-header">
             <h2 className="setup-section-title">작품 사진</h2>
             <span className="setup-photos-count">
