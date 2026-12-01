@@ -4,7 +4,17 @@
  */
 
 import { supabase } from "./supabase";
-import type { ExhibitionData, ArtworkItem } from "../types";
+import type { ExhibitionData, ArtworkItem, FlowerEntry, FlowerType } from "../types";
+
+// ── 꽃 rotation 파생 — DB에 저장하지 않고 id 해시로 안정 생성 ──
+
+function deriveRotation(id: string): number {
+  let h = 0;
+  for (let i = 0; i < id.length; i++) {
+    h = Math.imul(h ^ id.charCodeAt(i), 0x9e3779b9) >>> 0;
+  }
+  return Math.round(((h % 1000) / 1000 - 0.5) * 24);
+}
 
 // ── Storage 이미지 업로드 ────────────────────────────────────
 
@@ -107,4 +117,37 @@ export async function loadExhibition(id: string): Promise<ExhibitionData> {
     description: exhibition.description ?? "",
     artworks,
   };
+}
+
+// ── 꽃 저장 ──────────────────────────────────────────────────
+
+export async function saveFlower(
+  exhibitionId: string,
+  flower: FlowerEntry,
+): Promise<void> {
+  const { error } = await supabase.from("flowers").insert({
+    exhibition_id: exhibitionId,
+    type: flower.type,
+    message: flower.message || null,
+  });
+  if (error) throw error;
+}
+
+// ── 꽃 불러오기 ──────────────────────────────────────────────
+
+export async function loadFlowers(exhibitionId: string): Promise<FlowerEntry[]> {
+  const { data, error } = await supabase
+    .from("flowers")
+    .select("*")
+    .eq("exhibition_id", exhibitionId)
+    .order("created_at", { ascending: true });
+  if (error) throw error;
+
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    type: row.type as FlowerType,
+    message: row.message ?? "",
+    createdAt: new Date(row.created_at).getTime(),
+    rotation: deriveRotation(row.id),
+  }));
 }

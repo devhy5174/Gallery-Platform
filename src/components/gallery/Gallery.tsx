@@ -19,6 +19,7 @@ import { CAMERA_INITIAL } from "./constants";
 import { generateViewpoints } from "../../utils/slotMapper";
 import type { ArtworkData } from "./artworkData";
 import type { FlowerEntry } from "../../types";
+import { saveFlower } from "../../lib/api";
 import "./Gallery.css";
 
 interface Props {
@@ -26,6 +27,8 @@ interface Props {
   exhibitionTitle: string;
   onExit: () => void;
   onEnterMediaRoom: () => void;
+  exhibitionId?: string;
+  initialFlowers?: FlowerEntry[];
 }
 
 function useIsMobile() {
@@ -43,7 +46,7 @@ function useIsMobile() {
   return isMobile;
 }
 
-export default function Gallery({ artworks, exhibitionTitle, onExit, onEnterMediaRoom }: Props) {
+export default function Gallery({ artworks, exhibitionTitle, onExit, onEnterMediaRoom, exhibitionId, initialFlowers }: Props) {
   const isMobile = useIsMobile();
   const [isLocked, setIsLocked] = useState(false);
   const [lookingAt, setLookingAt] = useState<string | null>(null);
@@ -53,7 +56,7 @@ export default function Gallery({ artworks, exhibitionTitle, onExit, onEnterMedi
   const [tableView, setTableView] = useState(false);
   const [flowerModalOpen, setFlowerModalOpen] = useState(false);
   const [guestbookOpen, setGuestbookOpen] = useState(false);
-  const [flowers, setFlowers] = useState<FlowerEntry[]>([]);
+  const [flowers, setFlowers] = useState<FlowerEntry[]>(initialFlowers ?? []);
 
   const viewpoints = generateViewpoints(artworks);
 
@@ -154,7 +157,12 @@ export default function Gallery({ artworks, exhibitionTitle, onExit, onEnterMedi
       {flowerModalOpen && (
         <FlowerModal
           totalFlowers={flowers.length}
-          onGive={(entry) => setFlowers((prev) => [...prev, entry])}
+          onGive={(entry) => {
+            setFlowers((prev) => [...prev, entry]);        // 즉시 반영
+            if (exhibitionId) {
+              saveFlower(exhibitionId, entry).catch(console.error); // 백그라운드 저장
+            }
+          }}
           onClose={() => setFlowerModalOpen(false)}
         />
       )}

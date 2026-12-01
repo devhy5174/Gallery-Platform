@@ -9,15 +9,16 @@ import EntryScreen from "../components/entry/EntryScreen";
 import Gallery from "../components/gallery/Gallery";
 import MediaRoom from "../components/mediaroom/MediaRoom";
 import GalleryBgm from "../components/gallery/GalleryBgm";
-import { loadExhibition } from "../lib/api";
+import { loadExhibition, loadFlowers } from "../lib/api";
 import { assignSlots } from "../utils/slotMapper";
-import type { AppScreen, ExhibitionData } from "../types";
+import type { AppScreen, ExhibitionData, FlowerEntry } from "../types";
 
 export default function ViewPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
   const [exhibition, setExhibition] = useState<ExhibitionData | null>(null);
+  const [flowers, setFlowers] = useState<FlowerEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [screen, setScreen] = useState<AppScreen>("entry");
@@ -26,8 +27,8 @@ export default function ViewPage() {
   useEffect(() => {
     if (!id) return;
     setLoading(true);
-    loadExhibition(id)
-      .then(setExhibition)
+    Promise.all([loadExhibition(id), loadFlowers(id)])
+      .then(([ex, fl]) => { setExhibition(ex); setFlowers(fl); })
       .catch(() => setError("전시를 불러오지 못했습니다."))
       .finally(() => setLoading(false));
   }, [id]);
@@ -101,6 +102,8 @@ export default function ViewPage() {
           exhibitionTitle={exhibition.title}
           onExit={() => setScreen("entry")}
           onEnterMediaRoom={() => setScreen("media-room")}
+          exhibitionId={id}
+          initialFlowers={flowers}
         />
       )}
 
