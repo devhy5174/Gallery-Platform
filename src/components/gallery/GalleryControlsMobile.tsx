@@ -163,6 +163,9 @@ export default function GalleryControlsMobile({
     (clientX: number, clientY: number) => {
       if (nearDoorRef.current) { onEnterMediaRoom(); return; }
 
+      // 투어 모드 / 테이블 뷰에서는 바닥 탭 이동 잠금 (작품 탭도 차단)
+      if (artworkIdx >= 0 || tableView) return;
+
       const cam = cameraRef.current;
       const ndcX = (clientX / window.innerWidth) * 2 - 1;
       const ndcY = -(clientY / window.innerHeight) * 2 + 1;
@@ -182,9 +185,6 @@ export default function GalleryControlsMobile({
           return;
         }
       }
-
-      // 투어 모드에서는 바닥 탭 이동 잠금
-      if (artworkIdx >= 0) return;
 
       // 바닥 탭 → 이동 + 리플
       const allHits = raycaster.intersectObjects(sceneRef.current.children, true);
@@ -206,12 +206,12 @@ export default function GalleryControlsMobile({
         }
       }
     },
-    [onInteract, onEnterMediaRoom],
+    [onInteract, onOpenGuestbook, onEnterMediaRoom, onFloorClick, artworkIdx, tableView],
   );
 
   useEffect(() => {
     const onTouchStart = (e: TouchEvent) => {
-      if (isModalOpen || artworkIdx >= 0) return;
+      if (isModalOpen || artworkIdx >= 0 || tableView) return;
       Array.from(e.changedTouches).forEach((t) => {
         // D패드 버튼 위에서 시작된 터치는 drag-look 무시
         const el = document.elementFromPoint(t.clientX, t.clientY);
@@ -228,7 +228,7 @@ export default function GalleryControlsMobile({
 
     const onTouchMove = (e: TouchEvent) => {
       e.preventDefault();
-      if (isModalOpen || artworkIdx >= 0) return;
+      if (isModalOpen || artworkIdx >= 0 || tableView) return;
       Array.from(e.changedTouches).forEach((t) => {
         if (t.identifier !== lookTouchId.current || !lookPrev.current) return;
         const dx = t.clientX - lookPrev.current.x;
@@ -279,7 +279,7 @@ export default function GalleryControlsMobile({
       document.removeEventListener("touchmove", onTouchMove);
       document.removeEventListener("touchend", onTouchEnd);
     };
-  }, [handleTap, isModalOpen, artworkIdx]);
+  }, [handleTap, isModalOpen, artworkIdx, tableView]);
 
   useFrame(({ scene }, delta) => {
     // 작품 + 방명록 책 메시 수집

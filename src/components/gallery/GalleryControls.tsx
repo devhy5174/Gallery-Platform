@@ -49,6 +49,8 @@ export default function GalleryControls({
   useEffect(() => { cameraRef.current = camera; }, [camera]);
   const sceneRef = useRef(scene);
   useEffect(() => { sceneRef.current = scene; }, [scene]);
+  const tableViewRef = useRef(tableView);
+  useEffect(() => { tableViewRef.current = tableView; }, [tableView]);
   const pcDestRef = useRef<THREE.Vector3 | null>(null);
   const clickRaycaster = useRef(new THREE.Raycaster());
 
@@ -155,6 +157,7 @@ export default function GalleryControls({
   useEffect(() => {
     const onClick = () => {
       if (!document.pointerLockElement) return;
+      if (tableViewRef.current) return;
       if (lookingAtRef.current === "__guestbook__") {
         document.exitPointerLock();
         onOpenGuestbook();
@@ -251,7 +254,7 @@ export default function GalleryControls({
       if (diff.length() < 0.08) {
         pcDestRef.current = null;
       } else {
-        const step = Math.min(diff.length(), MOVE_SPEED * delta * 2.5);
+        const step = Math.min(diff.length(), 2.5 * delta);
         camera.position.addScaledVector(diff.normalize(), step);
         camera.position.x = THREE.MathUtils.clamp(camera.position.x, MOVE_BOUNDS.minX, MOVE_BOUNDS.maxX);
         camera.position.z = THREE.MathUtils.clamp(camera.position.z, MOVE_BOUNDS.minZ, MOVE_BOUNDS.maxZ);

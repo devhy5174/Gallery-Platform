@@ -59,8 +59,21 @@ export default function Gallery({ artworks, exhibitionTitle, onExit, onEnterMedi
   const [guestbookOpen, setGuestbookOpen] = useState(false);
   const [flowers, setFlowers] = useState<FlowerEntry[]>(initialFlowers ?? []);
   const [ripple, setRipple] = useState<{ x: number; z: number; id: number } | null>(null);
+  const flowerTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const viewpoints = generateViewpoints(artworks);
+
+  // 꽃 선물 — 테이블 뷰 먼저, 카메라 도착 후 모달 오픈
+  const handleGiveFlower = useCallback(() => {
+    if (flowerTimerRef.current) clearTimeout(flowerTimerRef.current);
+    if (tableView) {
+      setFlowerModalOpen(true);          // 이미 테이블 뷰 → 바로 오픈
+    } else {
+      setTableView(true);
+      setArtworkIdx(-1);
+      flowerTimerRef.current = setTimeout(() => setFlowerModalOpen(true), 1700);
+    }
+  }, [tableView]);
 
   const handleActivateTour = useCallback(() => setArtworkIdx(0), []);
   const handleReturnToStart = useCallback(() => setArtworkIdx(-1), []);
@@ -152,7 +165,7 @@ export default function Gallery({ artworks, exhibitionTitle, onExit, onEnterMedi
         onNextArtwork={handleNextArtwork}
         onCelebrate={() => { setTableView(true); setArtworkIdx(-1); }}
         tableView={tableView}
-        onGiveFlower={() => setFlowerModalOpen(true)}
+        onGiveFlower={handleGiveFlower}
         onOpenGuestbook={() => setGuestbookOpen(true)}
         onLeaveTable={() => setTableView(false)}
       />

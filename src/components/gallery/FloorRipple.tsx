@@ -12,8 +12,8 @@ interface Props {
   z: number;
 }
 
-const DURATION = 0.72;
-const MAX_SCALE = 3.2;
+const DURATION = 0.6;
+const MAX_SCALE = 1.2;
 
 export default function FloorRipple({ x, z }: Props) {
   const outerRef = useRef<THREE.Mesh>(null);
