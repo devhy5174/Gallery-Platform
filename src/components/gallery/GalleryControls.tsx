@@ -13,6 +13,8 @@ import * as THREE from "three";
 import { MOVE_BOUNDS, DOOR_ZONE, CAMERA_INITIAL, TABLE_VIEWPOINT } from "./constants";
 import type { Viewpoint } from "../../utils/slotMapper";
 
+type RipplePos = { x: number; z: number };
+
 const MOVE_SPEED = 4.5;
 const EYE_HEIGHT = 1.7;
 const MAX_INTERACT_DIST = 8;
@@ -21,8 +23,10 @@ interface Props {
   onLockChange: (locked: boolean) => void;
   onLookingAt: (id: string | null) => void;
   onInteract: (artworkId: string) => void;
+  onOpenGuestbook: () => void;
   onEnterMediaRoom: () => void;
   onNearDoor: (near: boolean) => void;
+  onFloorClick: (pos: RipplePos) => void;
   artworkIdx: number;
   viewpoints: Viewpoint[];
   tableView: boolean;
@@ -32,15 +36,21 @@ export default function GalleryControls({
   onLockChange,
   onLookingAt,
   onInteract,
+  onOpenGuestbook,
   onEnterMediaRoom,
   onNearDoor,
+  onFloorClick,
   artworkIdx,
   viewpoints,
   tableView,
 }: Props) {
-  const { camera } = useThree();
+  const { camera, scene } = useThree();
   const cameraRef = useRef(camera);
   useEffect(() => { cameraRef.current = camera; }, [camera]);
+  const sceneRef = useRef(scene);
+  useEffect(() => { sceneRef.current = scene; }, [scene]);
+  const pcDestRef = useRef<THREE.Vector3 | null>(null);
+  const clickRaycaster = useRef(new THREE.Raycaster());
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const controlsRef = useRef<any>(null);
@@ -144,23 +154,44 @@ export default function GalleryControls({
   // 마우스 클릭 — 포인터 락 중 크로스헤어 조준 대상과 상호작용
   useEffect(() => {
     const onClick = () => {
-      // 포인터 락이 활성 상태일 때만 처리
       if (!document.pointerLockElement) return;
-      if (lookingAtRef.current) {
-        onInteract(lookingAtRef.current);       // 작품 클릭
+      if (lookingAtRef.current === "__guestbook__") {
+        document.exitPointerLock();
+        onOpenGuestbook();
+      } else if (lookingAtRef.current) {
+        onInteract(lookingAtRef.current);
       } else if (nearDoorRef.current) {
-        onEnterMediaRoom();                      // 문 클릭
+        onEnterMediaRoom();
+      } else {
+        // 바닥 클릭 → 이동
+        const cam = cameraRef.current;
+        clickRaycaster.current.setFromCamera(new THREE.Vector2(0, 0), cam);
+        const hits = clickRaycaster.current.intersectObjects(sceneRef.current.children, true);
+        const floorHit = hits.find(
+          (h) => Math.abs(h.point.y) < 0.15
+            && !h.object.userData.artworkId
+            && !h.object.userData.guestbookId
+        );
+        if (floorHit) {
+          const dest = new THREE.Vector3(
+            THREE.MathUtils.clamp(floorHit.point.x, MOVE_BOUNDS.minX, MOVE_BOUNDS.maxX),
+            EYE_HEIGHT,
+            THREE.MathUtils.clamp(floorHit.point.z, MOVE_BOUNDS.minZ, MOVE_BOUNDS.maxZ),
+          );
+          pcDestRef.current = dest;
+          onFloorClick({ x: floorHit.point.x, z: floorHit.point.z });
+        }
       }
     };
     document.addEventListener("click", onClick);
     return () => document.removeEventListener("click", onClick);
-  }, [onInteract, onEnterMediaRoom]);
+  }, [onInteract, onOpenGuestbook, onEnterMediaRoom, onFloorClick]);
 
   useFrame(({ scene, raycaster }, delta) => {
-    // 작품 메시 목록 수집 — 메인 뒷벽 그림은 텍스처 로딩 후 마운트되므로 카운트 변경 시 재스캔
+    // 작품 + 방명록 책 메시 수집
     const found: THREE.Mesh[] = [];
     scene.traverse((obj) => {
-      if ((obj as THREE.Mesh).isMesh && obj.userData.artworkId) {
+      if ((obj as THREE.Mesh).isMesh && (obj.userData.artworkId || obj.userData.guestbookId)) {
         found.push(obj as THREE.Mesh);
       }
     });
@@ -176,7 +207,8 @@ export default function GalleryControls({
     raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
     const hits = raycaster.intersectObjects(artworkMeshes.current);
     const hit = hits.find((h) => h.distance < MAX_INTERACT_DIST);
-    const hitId = (hit?.object.userData.artworkId as string) ?? null;
+    const hitId = hit?.object.userData.artworkId as string
+      ?? (hit?.object.userData.guestbookId ? "__guestbook__" : null);
 
     // 값이 바뀔 때만 콜백 호출 (불필요한 리렌더 방지)
     if (hitId !== lookingAtRef.current) {
@@ -208,6 +240,25 @@ export default function GalleryControls({
 
     // 포인터 락 활성 시에만 이동 처리
     if (!controlsRef.current?.isLocked) return;
+
+    // WASD 누르면 바닥 목적지 취소
+    if (Object.values(keys.current).some((v) => v)) pcDestRef.current = null;
+
+    // 바닥 클릭 이동
+    if (pcDestRef.current) {
+      const diff = pcDestRef.current.clone().sub(camera.position);
+      diff.y = 0;
+      if (diff.length() < 0.08) {
+        pcDestRef.current = null;
+      } else {
+        const step = Math.min(diff.length(), MOVE_SPEED * delta * 2.5);
+        camera.position.addScaledVector(diff.normalize(), step);
+        camera.position.x = THREE.MathUtils.clamp(camera.position.x, MOVE_BOUNDS.minX, MOVE_BOUNDS.maxX);
+        camera.position.z = THREE.MathUtils.clamp(camera.position.z, MOVE_BOUNDS.minZ, MOVE_BOUNDS.maxZ);
+        camera.position.y = EYE_HEIGHT;
+        return;
+      }
+    }
 
     const forward = new THREE.Vector3();
     camera.getWorldDirection(forward);

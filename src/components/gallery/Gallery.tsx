@@ -15,6 +15,7 @@ import GalleryHUD from "./GalleryHUD";
 import ArtworkModal from "./ArtworkModal";
 import FlowerModal from "./FlowerModal";
 import GuestbookModal from "./GuestbookModal";
+import FloorRipple from "./FloorRipple";
 import { CAMERA_INITIAL } from "./constants";
 import { generateViewpoints } from "../../utils/slotMapper";
 import type { ArtworkData } from "./artworkData";
@@ -57,6 +58,7 @@ export default function Gallery({ artworks, exhibitionTitle, onExit, onEnterMedi
   const [flowerModalOpen, setFlowerModalOpen] = useState(false);
   const [guestbookOpen, setGuestbookOpen] = useState(false);
   const [flowers, setFlowers] = useState<FlowerEntry[]>(initialFlowers ?? []);
+  const [ripple, setRipple] = useState<{ x: number; z: number; id: number } | null>(null);
 
   const viewpoints = generateViewpoints(artworks);
 
@@ -105,12 +107,15 @@ export default function Gallery({ artworks, exhibitionTitle, onExit, onEnterMedi
         <GalleryRoom />
         <GalleryArtworks artworks={artworks} exhibitionTitle={exhibitionTitle} />
         <GalleryFlowerTable flowers={flowers} />
+        {ripple && <FloorRipple key={ripple.id} x={ripple.x} z={ripple.z} />}
 
         {isMobile ? (
           <GalleryControlsMobile
             onInteract={handleInteract}
+            onOpenGuestbook={() => setGuestbookOpen(true)}
             onEnterMediaRoom={handleEnterMediaRoom}
             onNearDoor={setNearDoor}
+            onFloorClick={(pos) => setRipple({ ...pos, id: Date.now() })}
             artworkIdx={artworkIdx}
             viewpoints={viewpoints}
             isModalOpen={!!selectedArtwork || flowerModalOpen || guestbookOpen}
@@ -121,8 +126,10 @@ export default function Gallery({ artworks, exhibitionTitle, onExit, onEnterMedi
             onLockChange={setIsLocked}
             onLookingAt={handleLookingAt}
             onInteract={handleInteract}
+            onOpenGuestbook={() => setGuestbookOpen(true)}
             onEnterMediaRoom={handleEnterMediaRoom}
             onNearDoor={setNearDoor}
+            onFloorClick={(pos) => setRipple({ ...pos, id: Date.now() })}
             artworkIdx={artworkIdx}
             viewpoints={viewpoints}
             tableView={tableView}

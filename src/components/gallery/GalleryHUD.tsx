@@ -224,7 +224,7 @@ export default function GalleryHUD({
                   <path d="M12 3v8l3-3m-3 3L9 8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
                 </svg>
               </span>
-              <span>클릭하여 감상</span>
+              <span>{lookingAt === "__guestbook__" ? "클릭하여 방명록 열기" : "클릭하여 감상"}</span>
             </div>
           )}
 

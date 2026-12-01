@@ -22,8 +22,10 @@ const TAP_MAX_DURATION = 300;
 
 interface Props {
   onInteract: (artworkId: string) => void;
+  onOpenGuestbook: () => void;
   onEnterMediaRoom: () => void;
   onNearDoor: (near: boolean) => void;
+  onFloorClick: (pos: { x: number; z: number }) => void;
   artworkIdx: number;
   viewpoints: Viewpoint[];
   isModalOpen: boolean;
@@ -32,8 +34,10 @@ interface Props {
 
 export default function GalleryControlsMobile({
   onInteract,
+  onOpenGuestbook,
   onEnterMediaRoom,
   onNearDoor,
+  onFloorClick,
   artworkIdx,
   viewpoints,
   isModalOpen,
@@ -165,10 +169,14 @@ export default function GalleryControlsMobile({
       const raycaster = new THREE.Raycaster();
       raycaster.setFromCamera(new THREE.Vector2(ndcX, ndcY), cam);
 
-      // 작품 탭
+      // 작품 / 방명록 탭
       if (artworkMeshes.current.length > 0) {
         const hits = raycaster.intersectObjects(artworkMeshes.current);
         const hit = hits.find((h) => h.distance < MAX_INTERACT_DIST);
+        if (hit?.object.userData.guestbookId) {
+          onOpenGuestbook();
+          return;
+        }
         if (hit?.object.userData.artworkId) {
           onInteract(hit.object.userData.artworkId as string);
           return;
@@ -178,7 +186,7 @@ export default function GalleryControlsMobile({
       // 투어 모드에서는 바닥 탭 이동 잠금
       if (artworkIdx >= 0) return;
 
-      // 바닥 탭 → 이동 (뷰포인트 애니메이션 취소)
+      // 바닥 탭 → 이동 + 리플
       const allHits = raycaster.intersectObjects(sceneRef.current.children, true);
       const floorHit = allHits.find((h) => Math.abs(h.point.y) < 0.1);
       if (floorHit) {
@@ -190,6 +198,7 @@ export default function GalleryControlsMobile({
           THREE.MathUtils.clamp(pt.z, MOVE_BOUNDS.minZ, MOVE_BOUNDS.maxZ),
         );
         destinationRef.current = dest;
+        onFloorClick({ x: pt.x, z: pt.z });
         const dx = dest.x - cam.position.x;
         const dz = dest.z - cam.position.z;
         if (Math.sqrt(dx * dx + dz * dz) > 0.3) {
@@ -273,10 +282,10 @@ export default function GalleryControlsMobile({
   }, [handleTap, isModalOpen, artworkIdx]);
 
   useFrame(({ scene }, delta) => {
-    // 작품 메시 수집
+    // 작품 + 방명록 책 메시 수집
     const found: THREE.Mesh[] = [];
     scene.traverse((obj) => {
-      if ((obj as THREE.Mesh).isMesh && obj.userData.artworkId) {
+      if ((obj as THREE.Mesh).isMesh && (obj.userData.artworkId || obj.userData.guestbookId)) {
         found.push(obj as THREE.Mesh);
       }
     });

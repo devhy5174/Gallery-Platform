@@ -120,35 +120,37 @@ function GuestbookBook() {
   const coverColor = "#3d2b1f";   // 다크 우드 — 갤러리 빔과 동일 계열
   const pageColor  = "#faf5ec";   // 아이보리 페이지
 
+  const gb = { guestbookId: "guestbook" };   // 모든 책 메시에 공통 userData
+
   return (
     <group position={[BOOK_CX, BOOK_Y, TZ]}>
       {/* 뒷표지 */}
-      <mesh position={[0, 0.004, 0]} receiveShadow>
+      <mesh position={[0, 0.004, 0]} receiveShadow userData={gb}>
         <boxGeometry args={[0.26, 0.008, 0.20]} />
         <meshStandardMaterial color={coverColor} roughness={0.6} />
       </mesh>
       {/* 페이지 블록 */}
-      <mesh position={[0, 0.012, 0]}>
+      <mesh position={[0, 0.012, 0]} userData={gb}>
         <boxGeometry args={[0.242, 0.020, 0.188]} />
         <meshStandardMaterial color={pageColor} roughness={0.9} />
       </mesh>
-      {/* 앞표지 (약간 열린 느낌 — 살짝 위로) */}
-      <mesh position={[0, 0.024, 0]} rotation={[-0.06, 0, 0]} castShadow>
+      {/* 앞표지 */}
+      <mesh position={[0, 0.024, 0]} rotation={[-0.06, 0, 0]} castShadow userData={gb}>
         <boxGeometry args={[0.26, 0.007, 0.202]} />
         <meshStandardMaterial color={coverColor} roughness={0.58} />
       </mesh>
-      {/* 책등 (spine) */}
-      <mesh position={[-0.126, 0.014, 0]}>
+      {/* 책등 */}
+      <mesh position={[-0.126, 0.014, 0]} userData={gb}>
         <boxGeometry args={[0.010, 0.038, 0.202]} />
         <meshStandardMaterial color="#2a1e14" roughness={0.65} />
       </mesh>
-      {/* 금장 테두리 선 */}
-      <mesh position={[0, 0.031, 0]} rotation={[-0.06, 0, 0]}>
+      {/* 금장 테두리 */}
+      <mesh position={[0, 0.031, 0]} rotation={[-0.06, 0, 0]} userData={gb}>
         <boxGeometry args={[0.258, 0.001, 0.200]} />
         <meshStandardMaterial color="#c9a84c" roughness={0.3} metalness={0.6} />
       </mesh>
       {/* 책갈피 리본 */}
-      <mesh position={[0.04, 0.010, 0.095]} rotation={[0.1, 0, 0]}>
+      <mesh position={[0.04, 0.010, 0.095]} rotation={[0.1, 0, 0]} userData={gb}>
         <boxGeometry args={[0.012, 0.045, 0.004]} />
         <meshStandardMaterial color="#a64b3c" roughness={0.7} />
       </mesh>
