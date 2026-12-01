@@ -449,20 +449,93 @@
 }
 
 /* ========================================
-   모바일 조작 가이드 변형
+   모바일 하단 바
 ======================================== */
 
+.gallery-mobile-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: rgba(31, 26, 22, 0.78);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid rgba(255, 252, 247, 0.1);
+}
+
+.gallery-mobile-bar__tour {
+  flex: 1;
+  max-width: 220px;
+  padding: 13px 20px;
+  background: rgba(255, 252, 247, 0.12);
+  color: rgba(255, 252, 247, 0.92);
+  border: 1px solid rgba(255, 252, 247, 0.22);
+  border-radius: 24px;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: background 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.gallery-mobile-bar__tour:active {
+  background: rgba(255, 252, 247, 0.22);
+}
+
+.gallery-mobile-bar__celebrate {
+  padding: 13px 18px;
+  background: rgba(166, 75, 60, 0.85);
+  color: #fff;
+  border: none;
+  border-radius: 24px;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+.gallery-mobile-bar__celebrate:active {
+  background: rgba(166, 75, 60, 1);
+}
+
+.gallery-mobile-bar--tour {
+  justify-content: space-between;
+}
+
+.gallery-mobile-bar__nav {
+  padding: 10px 20px;
+  background: rgba(255, 252, 247, 0.08);
+  color: rgba(255, 252, 247, 0.85);
+  border: 1px solid rgba(255, 252, 247, 0.18);
+  border-radius: 20px;
+  font-family: var(--sans);
+  font-size: 13px;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: background 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.gallery-mobile-bar__nav:active {
+  background: rgba(255, 252, 247, 0.18);
+}
+
+.gallery-mobile-bar__count {
+  color: rgba(255, 252, 247, 0.55);
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+
+/* 모바일 조작 가이드 — 더 이상 사용 안 함 (참조용 보존) */
 .gallery-controls-guide--mobile {
-  left: auto;
-  right: 16px;
-  bottom: 68px;
-  transform: none;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 4px;
-  padding: 8px 12px;
-  font-size: 11px;
-  text-align: right;
+  display: none;
 }
 
 /* ========================================
@@ -553,12 +626,10 @@
   background: rgba(166, 75, 60, 1);
 }
 
-/* 모바일: 하단 nav 바로 위 왼쪽 — controls guide(우측)와 겹치지 않게 */
+/* 모바일: 하단 바 안에서 렌더링하므로 floating 버튼 숨김 */
 @media (pointer: coarse) {
   .gallery-celebration-btn {
-    bottom: 60px;
-    right: auto;
-    left: 16px;
+    display: none;
   }
 }
 

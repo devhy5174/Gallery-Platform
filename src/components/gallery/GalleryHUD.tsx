@@ -99,10 +99,9 @@ export default function GalleryHUD({
   if (isMobile) {
     return (
       <>
-        {/* 모바일 입장 안내 — 첫 진입 시 1회 표시 (isModalOpen 아닐 때) */}
         {!isModalOpen && (
           <>
-            {/* 왼쪽 상단 버튼 — 투어 중이면 첫 자리로, 아니면 입장 화면으로 */}
+            {/* 상단 좌측: 나가기 / 투어 종료 */}
             <button
               className="gallery-exit-btn"
               onClick={() => {
@@ -113,51 +112,41 @@ export default function GalleryHUD({
                   handleExit();
                 }
               }}
-              title={navOpen ? "처음 자리로" : "입장 화면으로"}
             >
               ✕
             </button>
 
-            {/* 하단 작품 순서 네비게이션 */}
-            {!navOpen ? (
-              <div className="gallery-artwork-nav gallery-artwork-nav--start">
+            {/* 하단 바: 자유 이동 모드 */}
+            {!navOpen && (
+              <div className="gallery-mobile-bar">
                 <button
-                  className="gallery-artwork-nav__start-btn"
+                  className="gallery-mobile-bar__tour"
                   onClick={() => { setNavOpen(true); onActivateTour?.(); }}
                 >
                   작품 감상하기
                 </button>
+                {onCelebrate && (
+                  <button className="gallery-mobile-bar__celebrate" onClick={onCelebrate}>
+                    🌸 축하하기
+                  </button>
+                )}
               </div>
-            ) : (
-              <div className="gallery-artwork-nav">
-                <button className="gallery-artwork-nav__btn" onClick={onPrevArtwork} aria-label="이전 작품">
+            )}
+
+            {/* 하단 바: 투어 모드 */}
+            {navOpen && (
+              <div className="gallery-mobile-bar gallery-mobile-bar--tour">
+                <button className="gallery-mobile-bar__nav" onClick={onPrevArtwork}>
                   〈 이전
                 </button>
-                <span className="gallery-artwork-nav__count">
+                <span className="gallery-mobile-bar__count">
                   {Math.max(0, artworkIdx) + 1} / {artworkTotal}
                 </span>
-                <button className="gallery-artwork-nav__btn" onClick={onNextArtwork} aria-label="다음 작품">
+                <button className="gallery-mobile-bar__nav" onClick={onNextArtwork}>
                   다음 〉
                 </button>
               </div>
             )}
-
-            {/* 축하하기 버튼 */}
-            {onCelebrate && (
-              <button className="gallery-celebration-btn" onClick={onCelebrate}>
-                🌸 축하하기
-              </button>
-            )}
-
-            {/* D패드 방향키 */}
-            <DPad />
-
-            {/* 하단 모바일 조작 가이드 */}
-            <div className="gallery-controls-guide gallery-controls-guide--mobile">
-              <span>D패드 · 바닥 터치 이동</span>
-              <span>드래그 시점</span>
-              <span>그림 터치 감상</span>
-            </div>
           </>
         )}
       </>
