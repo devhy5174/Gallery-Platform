@@ -1,0 +1,53 @@
+export type ThemeId = 'default' | 'colorful';
+
+export interface ThemeFloor {
+  type: 'wood' | 'checkerboard';
+  primaryColor: string;
+  secondaryColor?: string;   // checkerboard 두 번째 색
+  grainColor?: string;       // wood 줄눈 색
+}
+
+export interface ThemeRoom {
+  wall: string;
+  ceiling: string;
+  beam: string;
+  track: string;
+  baseboard: string;
+  bench: string;
+  benchLeg: string;
+  frameWood: string;         // 단일 프레임 색 (기본)
+  floor: ThemeFloor;
+}
+
+export interface ThemeLights {
+  ambientColor: string;
+  ambientIntensity: number;
+  hemisphereColor: string;
+  spotColor: string;
+  pointColor: string;
+  pointIntensity: number;
+}
+
+export interface ThemeDecor {
+  vaseBody: string;       // 항아리 몸체
+  vaseNeck: string;       // 항아리 목
+  vaseBranch: string;     // 나뭇가지
+  blossomColor: string;   // 매화 꽃잎
+  tableTop: string;       // 테이블 상판
+  tableLeg: string;       // 테이블 다리
+  plateColor: string;     // 접시 (백자)
+  bookCover: string;      // 방명록 표지
+  bookPage: string;       // 방명록 페이지
+  stemColor: string;      // 꽃 줄기
+  lightHousing: string;   // 조명 하우징
+}
+
+export interface ThemeConfig {
+  id: ThemeId;
+  label: string;
+  /** 작품 액자 색 — 순서대로 반복 (없으면 frameWood 단일 색) */
+  frameColors?: string[];
+  room: ThemeRoom;
+  lights: ThemeLights;
+  decor: ThemeDecor;
+}

@@ -9,6 +9,7 @@ import { useMemo } from "react";
 import * as THREE from "three";
 import { TABLE_POSITION } from "./constants";
 import type { FlowerEntry, FlowerType } from "../../types";
+import { useTheme } from "../../themes/ThemeContext";
 
 // ── 색상 ────────────────────────────────────────────────────
 
@@ -63,7 +64,7 @@ function flowerPos(id: string): [number, number, number] {
 
 // ── 꽃 한 송이 ──────────────────────────────────────────────
 
-function Flower({ flower }: { flower: FlowerEntry }) {
+function Flower({ flower, stemColor }: { flower: FlowerEntry; stemColor: string }) {
   const [px, py, pz] = flowerPos(flower.id);
   const stemH = 0.20;
   const headR = 0.060;
@@ -74,7 +75,7 @@ function Flower({ flower }: { flower: FlowerEntry }) {
     <group position={[px, py, pz]} rotation={[0, flower.rotation * 0.09, lean]}>
       <mesh position={[0, stemH / 2, 0]} castShadow>
         <cylinderGeometry args={[0.015, 0.019, stemH, 6]} />
-        <meshStandardMaterial color={STEM_COLOR} roughness={0.85} />
+        <meshStandardMaterial color={stemColor} roughness={0.85} />
       </mesh>
       <mesh position={[0, stemH - 0.01, 0]} rotation={[0, flower.rotation * 0.2, 0]}>
         <cylinderGeometry args={[headR * 1.12, headR * 0.52, headR * 0.36, 5, 1, true]} />
@@ -90,7 +91,7 @@ function Flower({ flower }: { flower: FlowerEntry }) {
 
 // ── 백자 접시 ────────────────────────────────────────────────
 
-function CeladonPlate() {
+function CeladonPlate({ color }: { color: string }) {
   const plateGeo = useMemo(() => {
     const pts = [
       new THREE.Vector2(0.00, 0.000),
@@ -107,18 +108,16 @@ function CeladonPlate() {
   return (
     <mesh position={[PLATE_CX, PLATE_Y, PLATE_CZ]} castShadow receiveShadow>
       <primitive object={plateGeo} attach="geometry" />
-      <meshStandardMaterial color={CELADON} roughness={0.28} metalness={0.06} side={THREE.DoubleSide} />
+      <meshStandardMaterial color={color} roughness={0.28} metalness={0.06} side={THREE.DoubleSide} />
     </mesh>
   );
 }
 
 // ── 방명록 책 ────────────────────────────────────────────────
 
-function GuestbookBook() {
+function GuestbookBook({ coverColor, pageColor }: { coverColor: string; pageColor: string }) {
   const BOOK_CX = TX + 0.44;
   const BOOK_Y  = TABLE_SURFACE;
-  const coverColor = "#3d2b1f";   // 다크 우드 — 갤러리 빔과 동일 계열
-  const pageColor  = "#faf5ec";   // 아이보리 페이지
 
   const gb = { guestbookId: "guestbook" };   // 모든 책 메시에 공통 userData
 
@@ -160,7 +159,7 @@ function GuestbookBook() {
 
 // ── 테이블 ───────────────────────────────────────────────────
 
-function Table() {
+function Table({ topColor, legColor }: { topColor: string; legColor: string }) {
   const legR = 0.040;
   const legXZs: [number, number][] = [
     [ TABLE_W / 2 - 0.10,  TABLE_D / 2 - 0.08],
@@ -173,12 +172,12 @@ function Table() {
     <group position={[TX, 0, TZ]}>
       <mesh position={[0, TABLE_CENTER_Y, 0]} castShadow receiveShadow>
         <boxGeometry args={[TABLE_W, TABLE_BOX_H, TABLE_D]} />
-        <meshStandardMaterial color={TABLE_TOP} roughness={0.42} />
+        <meshStandardMaterial color={topColor} roughness={0.42} />
       </mesh>
       {legXZs.map(([lx, lz], i) => (
         <mesh key={i} position={[lx, TABLE_CENTER_Y / 2, lz]} castShadow>
           <cylinderGeometry args={[legR, legR, TABLE_CENTER_Y - 0.03, 8]} />
-          <meshStandardMaterial color={TABLE_LEG} roughness={0.52} />
+          <meshStandardMaterial color={legColor} roughness={0.52} />
         </mesh>
       ))}
     </group>
@@ -192,6 +191,7 @@ interface Props {
 }
 
 export default function GalleryFlowerTable({ flowers }: Props) {
+  const { decor } = useTheme();
   const displayFlowers = useMemo(
     () => flowers.slice(-MAX_3D_FLOWERS),
     [flowers],
@@ -199,11 +199,11 @@ export default function GalleryFlowerTable({ flowers }: Props) {
 
   return (
     <group>
-      <Table />
-      <CeladonPlate />
-      <GuestbookBook />
+      <Table topColor={decor.tableTop} legColor={decor.tableLeg} />
+      <CeladonPlate color={decor.plateColor} />
+      <GuestbookBook coverColor={decor.bookCover} pageColor={decor.bookPage} />
       {displayFlowers.map((f) => (
-        <Flower key={f.id} flower={f} />
+        <Flower key={f.id} flower={f} stemColor={decor.stemColor} />
       ))}
     </group>
   );

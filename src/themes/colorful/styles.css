@@ -1,0 +1,126 @@
+/* ── 컬러풀 테마 CSS 변수 override ── */
+[data-theme="colorful"] {
+  --bg:           #fff9e0;
+  --surface:      #ffffff;
+  --surface-soft: #fff3e0;
+  --text-h:       #2d3436;
+  --text:         #4a4a4a;
+  --text-muted:   #888;
+  --primary:      #ff6b6b;
+  --primary-hover:#ff5252;
+  --accent:       #4d96ff;
+  --accent-bg:    #e3f0ff;
+  --border:       #ffd3b6;
+  --border-light: #ffe8cc;
+  --ink:          #2d3436;
+  --radius-sm:    8px;
+  --radius-md:    14px;
+  --radius-lg:    20px;
+}
+
+/* 헤더 로고 인장 색 */
+[data-theme="colorful"] .setup-header__seal {
+  background: #ff6b6b;
+}
+
+/* 버튼 계열 */
+[data-theme="colorful"] .setup-submit-btn {
+  background: #ff6b6b;
+  border-radius: 10px;
+}
+[data-theme="colorful"] .setup-submit-btn:hover:not(:disabled) {
+  background: #ff5252;
+}
+
+[data-theme="colorful"] .setup-tabs__btn--active {
+  color: #ff6b6b;
+  border-bottom-color: #ff6b6b;
+}
+[data-theme="colorful"] .setup-tabs__badge {
+  background: #ff6b6b;
+}
+
+/* 작품 아이템 활성 */
+[data-theme="colorful"] .setup-artwork-item--active {
+  border-color: #ff6b6b;
+  background: rgba(255, 107, 107, 0.04);
+}
+[data-theme="colorful"] .setup-artwork-item__slot {
+  background: #ffe3e3;
+  color: #ff6b6b;
+}
+
+/* 갤러리 HUD */
+[data-theme="colorful"] .gallery-overlay {
+  background: rgba(255, 240, 220, 0.88);
+}
+[data-theme="colorful"] .gallery-overlay__inner {
+  border-color: #ffd3b6;
+}
+[data-theme="colorful"] .btn-primary {
+  background: #ff6b6b;
+}
+[data-theme="colorful"] .btn-primary:hover {
+  background: #ff5252;
+}
+[data-theme="colorful"] .btn-outline {
+  border-color: #ff6b6b;
+  color: #ff6b6b;
+}
+
+/* 모바일 HUD 바 */
+[data-theme="colorful"] .gallery-mobile-bar {
+  background: rgba(255, 240, 220, 0.95);
+  border-top: 2px solid #ffd3b6;
+}
+[data-theme="colorful"] .gallery-mobile-bar__tour {
+  background: #ff6b6b;
+  color: #fff;
+}
+[data-theme="colorful"] .gallery-mobile-bar__celebrate {
+  background: #ffd93d;
+  color: #333;
+}
+
+/* 테이블 뷰 버튼 */
+[data-theme="colorful"] .gallery-table-nav {
+  background: rgba(255, 249, 224, 0.96);
+  border-bottom: 2px solid #ffd3b6;
+}
+[data-theme="colorful"] .gallery-table-nav__back {
+  color: #888;
+}
+[data-theme="colorful"] .gallery-table-nav__book {
+  background: #4d96ff;
+  color: #fff;
+  border-radius: 8px;
+  padding: 6px 14px;
+}
+[data-theme="colorful"] .gallery-table-nav__give {
+  background: #ff6b6b;
+  color: #fff;
+  border-radius: 8px;
+  padding: 6px 14px;
+}
+
+/* 방명록 이름 색 */
+[data-theme="colorful"] .guestbook-entry__name {
+  color: #ff6b6b;
+}
+
+/* 플라워 모달 */
+[data-theme="colorful"] .flower-modal__submit {
+  background: #ff6b6b;
+}
+[data-theme="colorful"] .flower-picker__item--selected {
+  border-color: #ff6b6b;
+  background: #fff0f0;
+}
+
+/* 입장 화면 */
+[data-theme="colorful"] .entry-btn-primary {
+  background: #ff6b6b;
+}
+[data-theme="colorful"] .entry-btn-primary:hover {
+  background: #ff5252;
+}

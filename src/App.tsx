@@ -43,7 +43,7 @@ function DevApp() {
   };
 
   return (
-    <div className="app">
+    <div className="app" data-theme={exhibition.themeId ?? "default"}>
       {screen === "setup" && (
         <SetupScreen
           onComplete={handleSetupComplete}
@@ -68,6 +68,7 @@ function DevApp() {
           exhibitionTitle={exhibition.title}
           onExit={() => setScreen("entry")}
           onEnterMediaRoom={() => setScreen("media-room")}
+          themeId={exhibition.themeId}
         />
       )}
 

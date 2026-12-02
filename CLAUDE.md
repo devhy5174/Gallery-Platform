@@ -6,8 +6,6 @@
 사진 최대 12장을 업로드하면 3D 갤러리에 자동 배치된다.
 나중에 결제(10만원)·회원가입·Supabase·고객별 URL 등을 붙일 예정.
 
-원본 소스: `/Users/heeyeoun/Desktop/projects/soon-gallery` (건드리지 말 것)
-
 ---
 
 ## 기술 스택
@@ -73,15 +71,15 @@ src/
 
 ### 슬롯 배치 순서 (시각적 중요도 순)
 
-| 순서 | 슬롯 ID | 위치 |
-|------|---------|------|
-| 1 | back-main | 뒷벽 메인 (대형, 2×2.6m) |
-| 2 | left-7 | 왼쪽 가운데 |
-| 3 | right-7 | 오른쪽 가운데 |
-| 4 | front-2 | 앞벽 중앙 |
-| 5~8 | left-1, right-1, left-n5, right-n5 | 좌우벽 |
-| 9~10 | front-1, front-3 | 앞벽 좌우 |
-| 11~12 | back-left-1, back-right-1 | 뒷벽 사이드 |
+| 순서  | 슬롯 ID                            | 위치                     |
+| ----- | ---------------------------------- | ------------------------ |
+| 1     | back-main                          | 뒷벽 메인 (대형, 2×2.6m) |
+| 2     | left-7                             | 왼쪽 가운데              |
+| 3     | right-7                            | 오른쪽 가운데            |
+| 4     | front-2                            | 앞벽 중앙                |
+| 5~8   | left-1, right-1, left-n5, right-n5 | 좌우벽                   |
+| 9~10  | front-1, front-3                   | 앞벽 좌우                |
+| 11~12 | back-left-1, back-right-1          | 뒷벽 사이드              |
 
 ### 뷰포인트 (모바일/PC 투어)
 
@@ -100,11 +98,11 @@ src/
 
 ### 잠금 조건
 
-| 상태 | 드래그 | 바닥탭 | D패드 |
-|------|--------|--------|-------|
-| 자유 이동 | ✅ | ✅ | ✅ |
-| 투어 중 (artworkIdx >= 0) | ❌ | ❌ | ❌ |
-| 모달 열림 | ❌ | ❌ | ❌ |
+| 상태                      | 드래그 | 바닥탭 | D패드 |
+| ------------------------- | ------ | ------ | ----- |
+| 자유 이동                 | ✅     | ✅     | ✅    |
+| 투어 중 (artworkIdx >= 0) | ❌     | ❌     | ❌    |
+| 모달 열림                 | ❌     | ❌     | ❌    |
 
 ---
 
@@ -120,14 +118,10 @@ src/
 ## CSS 디자인 시스템 (`src/index.css`)
 
 ```css
---bg: #f7f3eb        /* 아이보리 배경 */
---surface: #fffcf7
---text-h: #292724
---primary: #76563e   /* 갈색 */
---accent: #a64b3c    /* 붉은 인장색 */
---border: #ddd0bd
---sans: Pretendard / Noto Sans KR
---heading: Noto Serif KR / Nanum Myeongjo
+--bg: #f7f3eb /* 아이보리 배경 */ --surface: #fffcf7 --text-h: #292724
+  --primary: #76563e /* 갈색 */ --accent: #a64b3c /* 붉은 인장색 */
+  --border: #ddd0bd --sans: Pretendard / Noto Sans KR --heading: Noto Serif KR /
+  Nanum Myeongjo;
 ```
 
 ---

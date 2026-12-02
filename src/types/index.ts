@@ -24,4 +24,5 @@ export interface ExhibitionData {
   title: string;
   description: string;
   artworks: ArtworkItem[];
+  themeId?: string;
 }

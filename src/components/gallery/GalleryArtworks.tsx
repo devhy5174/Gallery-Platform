@@ -8,6 +8,7 @@ import * as THREE from "three";
 import { createArtTexture } from "./artDrawings";
 import { COLORS } from "./constants";
 import type { ArtworkData } from "./artworkData";
+import { useTheme } from "../../themes/ThemeContext";
 
 // ─── 슬롯 위치 정의 ──────────────────────────────────────────────
 
@@ -42,7 +43,7 @@ function computeFrameSize(ratio: number, maxW: number, maxH: number): [number, n
 
 // ─── 단일 액자 ───────────────────────────────────────────────────
 
-function ArtFrame({ artwork }: { artwork: ArtworkData }) {
+function ArtFrame({ artwork, frameColor }: { artwork: ArtworkData; frameColor: string }) {
   const slot = SLOT_CONFIGS[artwork.id];
   if (!slot) return null;
 
@@ -77,10 +78,10 @@ function ArtFrame({ artwork }: { artwork: ArtworkData }) {
 
   return (
     <group position={position} rotation={rotation}>
-      {/* 원목 액자 외곽 */}
+      {/* 액자 외곽 */}
       <mesh castShadow receiveShadow>
         <boxGeometry args={[frameW + frameT * 2, frameH + frameT * 2, frameD]} />
-        <meshStandardMaterial color={COLORS.frameWood} roughness={0.55} />
+        <meshStandardMaterial color={frameColor} roughness={0.55} />
       </mesh>
       {/* 매트 (아이보리 여백) */}
       <mesh position={[0, 0, frameD / 2 + 0.001]}>
@@ -152,10 +153,16 @@ interface Props {
 }
 
 export default function GalleryArtworks({ artworks, exhibitionTitle }: Props) {
+  const theme = useTheme();
+  const colors = theme.frameColors;
   return (
     <group>
-      {artworks.map((artwork) => (
-        <ArtFrame key={artwork.id} artwork={artwork} />
+      {artworks.map((artwork, idx) => (
+        <ArtFrame
+          key={artwork.id}
+          artwork={artwork}
+          frameColor={colors ? colors[idx % colors.length] : theme.room.frameWood}
+        />
       ))}
       <BackWallSign title={exhibitionTitle} />
     </group>

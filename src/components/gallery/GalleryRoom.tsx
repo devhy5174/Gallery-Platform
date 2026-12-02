@@ -7,26 +7,24 @@ import { useMemo } from "react";
 import * as THREE from "three";
 import { ROOM, COLORS } from "./constants";
 import VaseDecor from "./VaseDecor";
+import { useTheme } from "../../themes/ThemeContext";
+import type { ThemeFloor } from "../../themes/types";
 
 const W = ROOM.width;
 const D = ROOM.depth;
 const H = ROOM.height;
 
-/** 원목 바닥 — 판재 그루브 텍스처를 Canvas로 생성 */
-function FloorMaterial() {
+/** 원목 바닥 텍스처 */
+function WoodFloorMaterial({ primaryColor, grainColor }: { primaryColor: string; grainColor: string }) {
   const texture = useMemo(() => {
     const size = 1024;
     const canvas = document.createElement("canvas");
     canvas.width = size;
     canvas.height = size;
     const ctx = canvas.getContext("2d")!;
-
-    // 베이스 색상
-    ctx.fillStyle = "#c4a06e";
+    ctx.fillStyle = primaryColor;
     ctx.fillRect(0, 0, size, size);
-
-    // 판재 줄눈
-    ctx.strokeStyle = "rgba(90, 60, 30, 0.18)";
+    ctx.strokeStyle = grainColor;
     ctx.lineWidth = 1.5;
     const plankWidth = size / 6;
     for (let i = 0; i < 7; i++) {
@@ -35,21 +33,48 @@ function FloorMaterial() {
       ctx.lineTo(i * plankWidth, size);
       ctx.stroke();
     }
-
-    // 판재별 미세한 명도 차이
     for (let i = 0; i < 6; i++) {
       const alpha = (Math.random() * 0.06 - 0.03);
       ctx.fillStyle = alpha > 0 ? `rgba(255,230,180,${alpha})` : `rgba(0,0,0,${Math.abs(alpha)})`;
       ctx.fillRect(i * plankWidth + 1, 0, plankWidth - 2, size);
     }
-
     const tex = new THREE.CanvasTexture(canvas);
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
     tex.repeat.set(6, 13);
     return tex;
-  }, []);
-
+  }, [primaryColor, grainColor]);
   return <meshStandardMaterial map={texture} roughness={0.35} metalness={0} />;
+}
+
+/** 체커보드 바닥 텍스처 */
+function CheckerFloorMaterial({ primaryColor, secondaryColor }: { primaryColor: string; secondaryColor: string }) {
+  const texture = useMemo(() => {
+    const size = 512;
+    const canvas = document.createElement("canvas");
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext("2d")!;
+    const tileCount = 8;
+    const tileSize = size / tileCount;
+    for (let row = 0; row < tileCount; row++) {
+      for (let col = 0; col < tileCount; col++) {
+        ctx.fillStyle = (row + col) % 2 === 0 ? primaryColor : secondaryColor;
+        ctx.fillRect(col * tileSize, row * tileSize, tileSize, tileSize);
+      }
+    }
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(6, 13);
+    return tex;
+  }, [primaryColor, secondaryColor]);
+  return <meshStandardMaterial map={texture} roughness={0.5} metalness={0} />;
+}
+
+function FloorMaterial({ floor }: { floor: ThemeFloor }) {
+  if (floor.type === 'checkerboard') {
+    return <CheckerFloorMaterial primaryColor={floor.primaryColor} secondaryColor={floor.secondaryColor ?? '#dfe6e9'} />;
+  }
+  return <WoodFloorMaterial primaryColor={floor.primaryColor} grainColor={floor.grainColor ?? 'rgba(90,60,30,0.18)'} />;
 }
 
 /** 미디어 룸 문 위 사인 */
@@ -84,25 +109,19 @@ function DoorSign() {
 
 /** 갤러리 벤치 */
 function Bench({ position }: { position: [number, number, number] }) {
+  const { room } = useTheme();
   return (
     <group position={position}>
-      {/* 상판 */}
       <mesh position={[0, 0.44, 0]} castShadow receiveShadow>
         <boxGeometry args={[1.9, 0.07, 0.42]} />
-        <meshStandardMaterial color={COLORS.bench} roughness={0.55} />
+        <meshStandardMaterial color={room.bench} roughness={0.55} />
       </mesh>
-      {/* 다리 4개 */}
       {(
-        [
-          [-0.78, -0.17],
-          [0.78, -0.17],
-          [-0.78, 0.17],
-          [0.78, 0.17],
-        ] as [number, number][]
+        [[-0.78, -0.17], [0.78, -0.17], [-0.78, 0.17], [0.78, 0.17]] as [number, number][]
       ).map(([x, z], i) => (
         <mesh key={i} position={[x, 0.2, z]} castShadow>
           <boxGeometry args={[0.055, 0.42, 0.055]} />
-          <meshStandardMaterial color={COLORS.benchLeg} roughness={0.65} />
+          <meshStandardMaterial color={room.benchLeg} roughness={0.65} />
         </mesh>
       ))}
     </group>
@@ -111,7 +130,8 @@ function Bench({ position }: { position: [number, number, number] }) {
 
 
 export default function GalleryRoom() {
-  // 천장 빔 Z 좌표 — 균등 간격
+  const theme = useTheme();
+  const r = theme.room;
   const beamZs = [-10, -5, 0, 5, 10];
 
   return (
@@ -119,118 +139,97 @@ export default function GalleryRoom() {
       {/* ── 바닥 ── */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
         <planeGeometry args={[W, D]} />
-        <FloorMaterial />
+        <FloorMaterial floor={r.floor} />
       </mesh>
 
       {/* ── 천장 ── */}
       <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, H, 0]} receiveShadow>
         <planeGeometry args={[W, D]} />
-        <meshStandardMaterial color={COLORS.ceiling} roughness={0.95} />
+        <meshStandardMaterial color={r.ceiling} roughness={0.95} />
       </mesh>
 
-      {/* ── 뒷벽 (z = -13) ── */}
+      {/* ── 뒷벽 ── */}
       <mesh position={[0, H / 2, -D / 2]} receiveShadow>
         <planeGeometry args={[W, H]} />
-        <meshStandardMaterial color={COLORS.wall} roughness={0.9} />
+        <meshStandardMaterial color={r.wall} roughness={0.9} />
       </mesh>
 
-      {/* ── 앞벽 (z = +13, 입구) ── */}
+      {/* ── 앞벽 ── */}
       <mesh position={[0, H / 2, D / 2]} rotation={[0, Math.PI, 0]} receiveShadow>
         <planeGeometry args={[W, H]} />
-        <meshStandardMaterial color={COLORS.wall} roughness={0.9} />
+        <meshStandardMaterial color={r.wall} roughness={0.9} />
       </mesh>
 
-      {/* ── 왼쪽 벽 — 문 개구부(z=-9.3~-10.7, h=2.4) 를 제외하고 3조각으로 분리 ── */}
-      {/* 구역 A: 문 오른쪽 ~ 입구 (z = -9.3 ~ 13) */}
+      {/* ── 왼쪽 벽 (3조각) ── */}
       <mesh position={[-W / 2, H / 2, 1.85]} rotation={[0, Math.PI / 2, 0]} receiveShadow>
         <planeGeometry args={[22.3, H]} />
-        <meshStandardMaterial color={COLORS.wall} roughness={0.9} />
+        <meshStandardMaterial color={r.wall} roughness={0.9} />
       </mesh>
-      {/* 구역 B: 뒤쪽 끝 (z = -13 ~ -10.7) */}
       <mesh position={[-W / 2, H / 2, -11.85]} rotation={[0, Math.PI / 2, 0]} receiveShadow>
         <planeGeometry args={[2.3, H]} />
-        <meshStandardMaterial color={COLORS.wall} roughness={0.9} />
+        <meshStandardMaterial color={r.wall} roughness={0.9} />
       </mesh>
-      {/* 구역 C: 문 위 (z = -9.3 ~ -10.7, y = 2.4 ~ 4.5) */}
       <mesh position={[-W / 2, 3.45, -10]} rotation={[0, Math.PI / 2, 0]} receiveShadow>
         <planeGeometry args={[1.4, 2.1]} />
-        <meshStandardMaterial color={COLORS.wall} roughness={0.9} />
+        <meshStandardMaterial color={r.wall} roughness={0.9} />
       </mesh>
 
-      {/* 문 액자 (원목 프레임) */}
-      {/* 왼쪽 세로 기둥 */}
+      {/* 문 프레임 */}
       <mesh position={[-5.95, 1.2, -9.26]} castShadow>
         <boxGeometry args={[0.1, 2.4, 0.14]} />
-        <meshStandardMaterial color={COLORS.frameWood} roughness={0.6} />
+        <meshStandardMaterial color={r.frameWood} roughness={0.6} />
       </mesh>
-      {/* 오른쪽 세로 기둥 */}
       <mesh position={[-5.95, 1.2, -10.74]} castShadow>
         <boxGeometry args={[0.1, 2.4, 0.14]} />
-        <meshStandardMaterial color={COLORS.frameWood} roughness={0.6} />
+        <meshStandardMaterial color={r.frameWood} roughness={0.6} />
       </mesh>
-      {/* 상단 가로 보 */}
       <mesh position={[-5.95, 2.46, -10]} castShadow>
         <boxGeometry args={[0.1, 0.14, 1.62]} />
-        <meshStandardMaterial color={COLORS.frameWood} roughness={0.6} />
+        <meshStandardMaterial color={r.frameWood} roughness={0.6} />
       </mesh>
 
-      {/* 문 너머 따뜻한 빛 — 미디어 룸 존재 암시 */}
       <pointLight position={[-5.6, 1.5, -10]} intensity={6} distance={5} color="#ffe0a0" />
-
-      {/* 문 위 "미디어 룸" 사인 */}
       <DoorSign />
 
-      {/* ── 오른쪽 벽 (x = +6) ── */}
-      <mesh
-        position={[W / 2, H / 2, 0]}
-        rotation={[0, -Math.PI / 2, 0]}
-        receiveShadow
-      >
+      {/* ── 오른쪽 벽 ── */}
+      <mesh position={[W / 2, H / 2, 0]} rotation={[0, -Math.PI / 2, 0]} receiveShadow>
         <planeGeometry args={[D, H]} />
-        <meshStandardMaterial color={COLORS.wall} roughness={0.9} />
+        <meshStandardMaterial color={r.wall} roughness={0.9} />
       </mesh>
 
-      {/* ── 천장 빔 — 다크 우드 가로 빔 ── */}
+      {/* ── 천장 빔 ── */}
       {beamZs.map((z) => (
         <mesh key={`beam-${z}`} position={[0, H - 0.14, z]} castShadow receiveShadow>
           <boxGeometry args={[W, 0.28, 0.28]} />
-          <meshStandardMaterial color={COLORS.beam} roughness={0.75} />
+          <meshStandardMaterial color={r.beam} roughness={0.75} />
         </mesh>
       ))}
 
-      {/* ── 레일 트랙 — 천장 세로 2줄 ── */}
+      {/* ── 레일 트랙 ── */}
       {[-2.5, 2.5].map((x) => (
         <mesh key={`rail-${x}`} position={[x, H - 0.04, 0]} receiveShadow>
           <boxGeometry args={[0.07, 0.07, D]} />
-          <meshStandardMaterial
-            color={COLORS.track}
-            roughness={0.3}
-            metalness={0.85}
-          />
+          <meshStandardMaterial color={r.track} roughness={0.3} metalness={0.85} />
         </mesh>
       ))}
 
-      {/* ── 걸레받이 (좌/우) ── */}
+      {/* ── 걸레받이 ── */}
       <mesh position={[-W / 2 + 0.04, 0.12, 0]}>
         <boxGeometry args={[0.07, 0.24, D]} />
-        <meshStandardMaterial color={COLORS.baseboard} roughness={0.65} />
+        <meshStandardMaterial color={r.baseboard} roughness={0.65} />
       </mesh>
       <mesh position={[W / 2 - 0.04, 0.12, 0]}>
         <boxGeometry args={[0.07, 0.24, D]} />
-        <meshStandardMaterial color={COLORS.baseboard} roughness={0.65} />
+        <meshStandardMaterial color={r.baseboard} roughness={0.65} />
       </mesh>
 
       {/* ── 벤치 ── */}
       <Bench position={[0, 0, 0]} />
 
       {/* ── 화병 데코 ── */}
-      {/* 의자 옆 — 짧은 가지 + 매화 */}
       <VaseDecor position={[1.5, 0, 0.5]} compact plumBlossom />
-      {/* 입구 오른쪽 벽 모서리 */}
       <VaseDecor position={[5.3, 0, 11.5]} />
-      {/* 입구 왼쪽 벽 모서리 */}
       <VaseDecor position={[-5.3, 0, 11.5]} />
-      {/* 오른쪽 벽 안쪽 */}
       <VaseDecor position={[5.6, 0, -8.5]} />
     </group>
   );

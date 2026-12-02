@@ -50,7 +50,7 @@ export default function CreatePage() {
   };
 
   return (
-    <div className="app">
+    <div className="app" data-theme={localExhibition?.themeId ?? "default"}>
       {screen === "setup" && (
         <SetupScreen
           onComplete={handleSetupComplete}
@@ -75,6 +75,7 @@ export default function CreatePage() {
           exhibitionTitle={localExhibition.title}
           onExit={() => setScreen("entry")}
           onEnterMediaRoom={() => setScreen("media-room")}
+          themeId={localExhibition.themeId}
         />
       )}
 

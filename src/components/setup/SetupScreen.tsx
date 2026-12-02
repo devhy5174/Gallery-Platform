@@ -6,6 +6,7 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import type { ArtworkItem, ExhibitionData } from "../../types";
 import { MAX_ARTWORKS, SLOT_ORDER } from "../../utils/slotMapper";
+import { THEMES } from "../../themes/registry";
 import "./SetupScreen.css";
 
 interface Props {
@@ -38,6 +39,7 @@ type MobileTab = "photos" | "info" | "artworks";
 export default function SetupScreen({ onComplete, initialData, onBack }: Props) {
   const [title, setTitle] = useState(initialData?.title ?? "");
   const [description, setDescription] = useState(initialData?.description ?? "");
+  const [themeId, setThemeId] = useState(initialData?.themeId ?? "default");
   const [artworks, setArtworks] = useState<ArtworkItem[]>(initialData?.artworks ?? []);
   const [selectedId, setSelectedId] = useState<string | null>(initialData?.artworks[0]?.id ?? null);
   const [isDragOver, setIsDragOver] = useState(false);
@@ -165,7 +167,7 @@ export default function SetupScreen({ onComplete, initialData, onBack }: Props) 
 
   const handleSubmit = () => {
     if (!title.trim() || artworks.length === 0) return;
-    onComplete({ title: title.trim(), description: description.trim(), artworks });
+    onComplete({ title: title.trim(), description: description.trim(), artworks, themeId });
   };
 
   const canSubmit = title.trim().length > 0 && artworks.length > 0;
@@ -237,6 +239,23 @@ export default function SetupScreen({ onComplete, initialData, onBack }: Props) 
               rows={4}
               maxLength={300}
             />
+          </div>
+
+          {/* 테마 선택 */}
+          <div className="setup-field">
+            <label className="setup-label">전시관 테마</label>
+            <div className="setup-theme-picker">
+              {THEMES.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  className={`setup-theme-btn${themeId === t.id ? " setup-theme-btn--active" : ""}`}
+                  onClick={() => setThemeId(t.id)}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* 전체 작품 정보 편집 — 모바일에선 artworks 탭에서만 표시 */}

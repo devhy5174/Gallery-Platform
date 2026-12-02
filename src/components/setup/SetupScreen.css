@@ -370,6 +370,35 @@
   color: #ff8080;
 }
 
+/* 테마 선택 */
+.setup-theme-picker {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.setup-theme-btn {
+  padding: 7px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+  white-space: nowrap;
+}
+.setup-theme-btn:hover {
+  border-color: var(--primary);
+  background: var(--surface-soft);
+}
+.setup-theme-btn--active {
+  border-color: var(--primary);
+  background: var(--surface-soft);
+  color: var(--primary);
+  font-weight: 600;
+}
+
 /* 하단 푸터 */
 .setup-footer {
   padding: 16px 24px;

@@ -86,7 +86,7 @@ export default function ViewPage() {
   }
 
   return (
-    <div className="app">
+    <div className="app" data-theme={exhibition.themeId ?? "default"}>
       {screen === "entry" && (
         <EntryScreen
           exhibition={exhibition}
@@ -104,6 +104,7 @@ export default function ViewPage() {
           onEnterMediaRoom={() => setScreen("media-room")}
           exhibitionId={id}
           initialFlowers={flowers}
+          themeId={exhibition.themeId}
         />
       )}
 

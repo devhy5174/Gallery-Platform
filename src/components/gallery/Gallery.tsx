@@ -21,6 +21,8 @@ import { generateViewpoints } from "../../utils/slotMapper";
 import type { ArtworkData } from "./artworkData";
 import type { FlowerEntry } from "../../types";
 import { saveFlower } from "../../lib/api";
+import { ThemeContext } from "../../themes/ThemeContext";
+import { getTheme } from "../../themes/registry";
 import "./Gallery.css";
 
 interface Props {
@@ -30,6 +32,7 @@ interface Props {
   onEnterMediaRoom: () => void;
   exhibitionId?: string;
   initialFlowers?: FlowerEntry[];
+  themeId?: string;
 }
 
 function useIsMobile() {
@@ -47,7 +50,8 @@ function useIsMobile() {
   return isMobile;
 }
 
-export default function Gallery({ artworks, exhibitionTitle, onExit, onEnterMediaRoom, exhibitionId, initialFlowers }: Props) {
+export default function Gallery({ artworks, exhibitionTitle, onExit, onEnterMediaRoom, exhibitionId, initialFlowers, themeId }: Props) {
+  const theme = getTheme(themeId);
   const isMobile = useIsMobile();
   const [isLocked, setIsLocked] = useState(false);
   const [lookingAt, setLookingAt] = useState<string | null>(null);
@@ -105,6 +109,7 @@ export default function Gallery({ artworks, exhibitionTitle, onExit, onEnterMedi
   }, [onEnterMediaRoom]);
 
   return (
+    <ThemeContext.Provider value={theme}>
     <div className="gallery-wrapper">
       <Canvas
         shadows
@@ -194,5 +199,6 @@ export default function Gallery({ artworks, exhibitionTitle, onExit, onEnterMedi
         />
       )}
     </div>
+    </ThemeContext.Provider>
   );
 }

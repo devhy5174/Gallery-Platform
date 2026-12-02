@@ -6,6 +6,7 @@
 
 import { useMemo } from "react";
 import * as THREE from "three";
+import { useTheme } from "../../themes/ThemeContext";
 
 // ── 긴 가지 (기본) ──────────────────────────────────────────
 const BRANCH_FULL: { pts: [number,number,number][]; r: number }[] = [
@@ -45,14 +46,12 @@ const BUD_COMPACT: [number,number,number][] = [
 ];
 
 /** 매화 꽃 한 송이 — 5장 꽃잎 + 꽃술 */
-function PlumFlower({ position }: { position: [number,number,number] }) {
-  // 위치값으로 의사 난수 회전 → 각 꽃마다 방향이 조금씩 다름
+function PlumFlower({ position, petalColor }: { position: [number,number,number]; petalColor: string }) {
   const rx = (position[0] * 2.1 + position[1] * 1.3) % (Math.PI * 2);
   const ry = (position[1] * 3.7 + position[2] * 2.4) % (Math.PI * 2);
 
   return (
     <group position={position} rotation={[rx, ry, 0]}>
-      {/* 꽃잎 5장 */}
       {Array.from({ length: 5 }, (_, i) => {
         const a = (i / 5) * Math.PI * 2;
         const pr = 0.019;
@@ -64,16 +63,14 @@ function PlumFlower({ position }: { position: [number,number,number] }) {
           >
             <circleGeometry args={[0.014, 6]} />
             <meshStandardMaterial
-              color="#ffe4ee"
+              color={petalColor}
               roughness={0.55}
               side={THREE.DoubleSide}
-              emissive="#f0a0b8"
               emissiveIntensity={0.08}
             />
           </mesh>
         );
       })}
-      {/* 꽃술 */}
       <mesh>
         <sphereGeometry args={[0.007, 5, 4]} />
         <meshStandardMaterial color="#f5d050" roughness={0.4} emissive="#c09010" emissiveIntensity={0.1} />
@@ -91,10 +88,11 @@ export default function VaseDecor({
   compact?: boolean;
   plumBlossom?: boolean;
 }) {
+  const { decor } = useTheme();
   const branchData = compact ? BRANCH_COMPACT : BRANCH_FULL;
   const budPos     = compact ? BUD_COMPACT    : BUD_FULL;
 
-  // 백자 항아리 LatheGeometry
+  // 항아리 LatheGeometry
   const vaseGeo = useMemo(() => {
     const pts = [
       new THREE.Vector2(0.04, 0.0),
@@ -109,22 +107,19 @@ export default function VaseDecor({
     return new THREE.LatheGeometry(pts, 20);
   }, []);
 
-  // 나뭇가지 TubeGeometry 메시
   const branchMeshes = useMemo(() => {
-    const mat = new THREE.MeshStandardMaterial({ color: "#1e1206", roughness: 0.88 });
+    const mat = new THREE.MeshStandardMaterial({ color: decor.vaseBranch, roughness: 0.88 });
     return branchData.map(({ pts, r }) => {
       const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)));
       return new THREE.Mesh(new THREE.TubeGeometry(curve, 10, r, 6, false), mat);
     });
-  }, [compact]);
+  }, [compact, decor.vaseBranch]);
 
-  // 일반 봉오리 재질
   const budMat = useMemo(() =>
     new THREE.MeshStandardMaterial({
-      color: "#d4b848", roughness: 0.55,
-      emissive: "#a08018", emissiveIntensity: 0.15,
+      color: decor.blossomColor, roughness: 0.55, emissiveIntensity: 0.1,
     })
-  , []);
+  , [decor.blossomColor]);
 
   const OPEN_Y = 1.24;
 
@@ -133,17 +128,17 @@ export default function VaseDecor({
       {/* 받침대 */}
       <mesh position={[0, 0.36, 0]} castShadow receiveShadow>
         <boxGeometry args={[0.42, 0.72, 0.42]} />
-        <meshStandardMaterial color="#e8e0d4" roughness={0.7} />
+        <meshStandardMaterial color={decor.vaseBody} roughness={0.7} />
       </mesh>
       <mesh position={[0, 0.72, 0]}>
         <boxGeometry args={[0.44, 0.015, 0.44]} />
-        <meshStandardMaterial color="#d4ccc4" roughness={0.6} />
+        <meshStandardMaterial color={decor.vaseNeck} roughness={0.6} />
       </mesh>
 
-      {/* 백자 항아리 */}
+      {/* 항아리 */}
       <mesh position={[0, 0.72, 0]} castShadow>
         <primitive object={vaseGeo} attach="geometry" />
-        <meshStandardMaterial color="#f2ede6" roughness={0.3} metalness={0.06} side={THREE.DoubleSide} />
+        <meshStandardMaterial color={decor.plateColor} roughness={0.3} metalness={0.06} side={THREE.DoubleSide} />
       </mesh>
 
       {/* 나뭇가지 + 꽃 */}
@@ -151,9 +146,8 @@ export default function VaseDecor({
         {branchMeshes.map((mesh, i) => (
           <primitive key={i} object={mesh} />
         ))}
-
         {plumBlossom
-          ? budPos.map((pos, i) => <PlumFlower key={i} position={pos} />)
+          ? budPos.map((pos, i) => <PlumFlower key={i} position={pos} petalColor={decor.blossomColor} />)
           : budPos.map((pos, i) => (
               <mesh key={i} position={pos} castShadow>
                 <sphereGeometry args={[0.016 + (i % 4) * 0.003, 6, 5]} />
