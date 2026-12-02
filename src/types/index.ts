@@ -5,6 +5,7 @@ export type FlowerType = "rose" | "tulip" | "cherry" | "sunflower" | "chrysanthe
 export interface FlowerEntry {
   id: string;
   type: FlowerType;
+  name: string;
   message: string;
   createdAt: number;
   rotation: number; // -12 ~ 12 deg (3D 살짝 기울기용)

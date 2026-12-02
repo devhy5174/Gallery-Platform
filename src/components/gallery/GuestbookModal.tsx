@@ -53,11 +53,16 @@ export default function GuestbookModal({ flowers, onClose }: Props) {
               <li key={f.id} className="guestbook-entry">
                 <span className="guestbook-entry__emoji">{FLOWER_EMOJI[f.type]}</span>
                 <div className="guestbook-entry__body">
+                  <div className="guestbook-entry__meta">
+                    <span className="guestbook-entry__name">
+                      {f.name || "익명"}
+                    </span>
+                    <span className="guestbook-entry__time">{relativeTime(f.createdAt)}</span>
+                  </div>
                   {f.message
                     ? <p className="guestbook-entry__message">"{f.message}"</p>
                     : <p className="guestbook-entry__message guestbook-entry__message--muted">꽃을 선물했어요</p>
                   }
-                  <span className="guestbook-entry__time">{relativeTime(f.createdAt)}</span>
                 </div>
               </li>
             ))}

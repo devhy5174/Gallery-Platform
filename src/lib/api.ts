@@ -128,6 +128,7 @@ export async function saveFlower(
   const { error } = await supabase.from("flowers").insert({
     exhibition_id: exhibitionId,
     type: flower.type,
+    name: flower.name || null,
     message: flower.message || null,
   });
   if (error) throw error;
@@ -146,6 +147,7 @@ export async function loadFlowers(exhibitionId: string): Promise<FlowerEntry[]> 
   return (data ?? []).map((row) => ({
     id: row.id,
     type: row.type as FlowerType,
+    name: row.name ?? "",
     message: row.message ?? "",
     createdAt: new Date(row.created_at).getTime(),
     rotation: deriveRotation(row.id),

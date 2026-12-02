@@ -149,6 +149,18 @@
   font-style: italic;
 }
 
+.guestbook-entry__meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.guestbook-entry__name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--primary);
+}
+
 .guestbook-entry__time {
   font-size: 11px;
   color: var(--text-muted);

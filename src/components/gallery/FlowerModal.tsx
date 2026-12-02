@@ -19,12 +19,14 @@ interface Props {
 
 export default function FlowerModal({ totalFlowers, onGive, onClose }: Props) {
   const [selectedType, setSelectedType] = useState<FlowerType>("rose");
+  const [name, setName] = useState("");
   const [message, setMessage] = useState("");
 
   const handleSubmit = () => {
     onGive({
       id: Math.random().toString(36).slice(2),
       type: selectedType,
+      name: name.trim(),
       message: message.trim(),
       createdAt: Date.now(),
       rotation: Math.round((Math.random() - 0.5) * 24),
@@ -62,6 +64,19 @@ export default function FlowerModal({ totalFlowers, onGive, onClose }: Props) {
           ))}
         </div>
 
+        {/* 이름 */}
+        <div className="flower-modal__field">
+          <label className="flower-modal__label">이름 (선택)</label>
+          <input
+            className="flower-modal__input"
+            type="text"
+            placeholder="ex. 홍길동"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            maxLength={20}
+          />
+        </div>
+
         {/* 메시지 */}
         <div className="flower-modal__field">
           <label className="flower-modal__label">짧은 메시지 (선택)</label>
@@ -71,7 +86,7 @@ export default function FlowerModal({ totalFlowers, onGive, onClose }: Props) {
             placeholder="ex. 너무 아름다워요"
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            maxLength={30}
+            maxLength={40}
           />
         </div>
 
