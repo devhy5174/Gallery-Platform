@@ -4,7 +4,8 @@
 ======================================== */
 
 .setup {
-  min-height: 100dvh;
+  height: 100dvh;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   background: var(--bg);
@@ -61,6 +62,7 @@
 /* 메인 레이아웃 — 2단 */
 .setup-main {
   flex: 1;
+  min-height: 0;
   display: grid;
   grid-template-columns: 380px 1fr;
   gap: 0;
@@ -68,6 +70,7 @@
 }
 
 .setup-info {
+  min-height: 0;
   padding: 28px 24px;
   border-right: 1px solid var(--border-light);
   overflow-y: auto;
@@ -77,6 +80,7 @@
 }
 
 .setup-photos {
+  min-height: 0;
   padding: 28px 24px;
   overflow-y: auto;
   display: flex;
@@ -411,6 +415,12 @@
 
 /* ── 모바일 ── */
 @media (max-width: 768px) {
+  /* 모바일: 전체 페이지 스크롤 방식 */
+  .setup {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
 
   /* 탭 바 표시 */
   .setup-tabs {
@@ -470,6 +480,13 @@
     grid-template-columns: 1fr;
     overflow: visible;
     flex: 1;
+    min-height: unset;
+  }
+
+  .setup-info,
+  .setup-photos {
+    min-height: unset;
+    overflow: visible;
   }
 
   /* 탭으로 숨겨진 섹션 */

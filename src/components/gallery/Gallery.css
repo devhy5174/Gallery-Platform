@@ -377,9 +377,16 @@
 
 .artwork-modal__canvas {
   display: block;
-  width: 240px;
-  height: 300px;
+  width: auto;
+  height: auto;
+  max-height: 300px;
+  max-width: 380px;
   border-radius: 2px;
+}
+
+/* 가로 이미지일 때 카드 너비 확장 */
+.artwork-modal__card--landscape {
+  max-width: 1000px;
 }
 
 /* 드래그 핸들 — 모바일에서만 표시 */
@@ -797,8 +804,8 @@
   }
 
   .artwork-modal__canvas {
-    width: 160px;
-    height: 200px;
+    max-height: 200px;
+    max-width: 280px;
   }
 
   /* 텍스트 영역 — flex: 1 + 스크롤 가능 */
@@ -903,8 +910,8 @@
   }
 
   .artwork-modal__canvas {
-    width: 110px;
-    height: 138px;
+    max-height: 138px;
+    max-width: 200px;
   }
 
   /* 텍스트 영역: 넘치면 스크롤 */
