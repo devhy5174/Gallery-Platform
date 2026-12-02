@@ -9,6 +9,7 @@ import { useMemo, Fragment } from "react";
 import * as THREE from "three";
 import { ROOM } from "./constants";
 import { useTheme } from "../../themes/ThemeContext";
+import type { ThemeLights } from "../../themes/types";
 
 const H = ROOM.height; // 4.5
 
@@ -177,10 +178,72 @@ function BackWallSpot({
   );
 }
 
+/** 천장 테두리 발광 조명 모드 (컬러풀 등) */
+function CoveLights({ lights }: { lights: ThemeLights }) {
+  const ceilY  = H - 0.1;
+  const stripY = H - 0.06;
+  const W = ROOM.width;
+  const D = ROOM.depth;
+
+  // 양쪽 벽 z 위치 (4곳)
+  const sideZs  = [-10, -3, 4, 10] as const;
+  // 앞/뒷벽 x 위치 (3곳)
+  const endXs   = [-3, 0, 3]       as const;
+
+  return (
+    <>
+      <ambientLight intensity={lights.ambientIntensity} color={lights.ambientColor} />
+      <hemisphereLight args={[lights.hemisphereColor, "#d0c8e8", 0.5]} />
+
+      {/* ── 천장 테두리 발광 스트립 (emissive mesh) ── */}
+      {/* 왼쪽 벽 */}
+      <mesh position={[-W / 2 + 0.01, stripY, 0]}>
+        <boxGeometry args={[0.04, 0.12, D]} />
+        <meshStandardMaterial color={lights.pointColor} emissive={lights.pointColor} emissiveIntensity={1.8} />
+      </mesh>
+      {/* 오른쪽 벽 */}
+      <mesh position={[W / 2 - 0.01, stripY, 0]}>
+        <boxGeometry args={[0.04, 0.12, D]} />
+        <meshStandardMaterial color={lights.pointColor} emissive={lights.pointColor} emissiveIntensity={1.8} />
+      </mesh>
+      {/* 뒷벽 */}
+      <mesh position={[0, stripY, -D / 2 + 0.01]}>
+        <boxGeometry args={[W, 0.12, 0.04]} />
+        <meshStandardMaterial color={lights.pointColor} emissive={lights.pointColor} emissiveIntensity={1.8} />
+      </mesh>
+      {/* 앞벽 */}
+      <mesh position={[0, stripY, D / 2 - 0.01]}>
+        <boxGeometry args={[W, 0.12, 0.04]} />
+        <meshStandardMaterial color={lights.pointColor} emissive={lights.pointColor} emissiveIntensity={1.8} />
+      </mesh>
+
+      {/* ── 퍼리미터 포인트 라이트 ── */}
+      {sideZs.map((z) => (
+        <Fragment key={`cove${z}`}>
+          <pointLight position={[-W / 2 + 0.5, ceilY, z]} intensity={lights.pointIntensity} distance={8} color={lights.pointColor} />
+          <pointLight position={[ W / 2 - 0.5, ceilY, z]} intensity={lights.pointIntensity} distance={8} color={lights.pointColor} />
+        </Fragment>
+      ))}
+      {endXs.map((x) => (
+        <Fragment key={`covee${x}`}>
+          <pointLight position={[x, ceilY, -D / 2 + 1]} intensity={lights.pointIntensity * 0.8} distance={6} color={lights.pointColor} />
+          <pointLight position={[x, ceilY,  D / 2 - 1]} intensity={lights.pointIntensity * 0.8} distance={6} color={lights.pointColor} />
+        </Fragment>
+      ))}
+      {/* 중앙 보조 채움 라이트 */}
+      {([8, 1, -6] as const).map((z) => (
+        <pointLight key={`fill${z}`} position={[0, ceilY, z]} intensity={lights.pointIntensity * 0.4} distance={10} color={lights.pointColor} />
+      ))}
+    </>
+  );
+}
+
 export default function GalleryLights() {
   const { lights, decor } = useTheme();
   const ceilY = H - 0.1;
   const artZs: [number, number, number][] = [[7, 0, 0], [1, 0, 0], [-5, 0, 0]];
+
+  if (lights.mode === 'cove') return <CoveLights lights={lights} />;
 
   return (
     <>

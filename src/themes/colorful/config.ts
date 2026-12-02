@@ -4,47 +4,48 @@ export const colorfulTheme: ThemeConfig = {
   id: 'colorful',
   label: '🎨 컬러풀',
   frameColors: [
-    '#ff6b6b', // 빨강
-    '#ffd93d', // 노랑
-    '#6bcb77', // 초록
-    '#4d96ff', // 파랑
-    '#c77dff', // 보라
-    '#ff9f43', // 주황
+    '#a080c8', // 보라
+    '#6ec4c0', // 민트/틸
+    '#f0c840', // 골드
+    '#f0a0b0', // 핑크
+    '#f5b080', // 피치
+    '#c0a8e8', // 라벤더
   ],
   room: {
-    wall:      '#fef9f0',
-    ceiling:   '#eef6ff',
-    beam:      '#ffd93d',
-    track:     '#ff9f43',
-    baseboard: '#c77dff',
-    bench:     '#6bcb77',
-    benchLeg:  '#4d96ff',
-    frameWood: '#ff6b6b',
+    wall:      '#fdf4f0',   // 아이보리 화이트 (이미지 벽)
+    ceiling:   '#fdfaf8',   // 거의 흰 천장
+    beam:      '#a080c8',   // 보라 빔 (이미지 상단 빔)
+    track:     '#2a2a2a',   // 다크 레일 (이미지 검은 레일)
+    baseboard: '#d8c8f0',   // 라벤더 걸레받이
+    bench:     '#6bbf72',   // 초록 벤치 (이미지 그린 벤치)
+    benchLeg:  '#c8a870',   // 우드 톤 다리
+    frameWood: '#a080c8',   // 보라 액자 (기본)
     floor: {
       type: 'checkerboard',
-      primaryColor:   '#ffeaa7',
-      secondaryColor: '#dfe6e9',
+      primaryColor:   '#dccff0', // 라벤더 타일
+      secondaryColor: '#c8e8de', // 민트 타일
     },
   },
   lights: {
-    ambientColor:     '#fffde7',
-    ambientIntensity: 0.55,
-    hemisphereColor:  '#e3f2fd',
-    spotColor:        '#fffde7',
-    pointColor:       '#fff9e0',
-    pointIntensity:   14,
+    ambientColor:     '#fff8f5',
+    ambientIntensity: 0.85,    // 전체적으로 밝게
+    hemisphereColor:  '#f0e8ff',
+    spotColor:        '#fff8f0',
+    pointColor:       '#fffdf8', // 발광 스트립 + 포인트 색
+    pointIntensity:   10,
+    mode:             'cove',   // 천장 테두리 발광 모드
   },
   decor: {
-    vaseBody:     '#ffd93d',   // 노랑 항아리
-    vaseNeck:     '#ffb347',   // 주황 목
-    vaseBranch:   '#6bcb77',   // 초록 가지
-    blossomColor: '#ff6b6b',   // 빨강 꽃잎
-    tableTop:     '#6bcb77',   // 초록 테이블 상판
-    tableLeg:     '#4d96ff',   // 파랑 다리
-    plateColor:   '#ffeaa7',   // 연노랑 접시
-    bookCover:    '#c77dff',   // 보라 책표지
-    bookPage:     '#fffde7',   // 연노랑 페이지
-    stemColor:    '#6bcb77',   // 초록 줄기
-    lightHousing: '#ffd93d',   // 노랑 조명 하우징
+    vaseBody:     '#f5f0ea',   // 크림 화이트 화병 받침 (이미지 흰 받침대)
+    vaseNeck:     '#ede6de',   // 약간 어두운 크림
+    vaseBranch:   '#8aaa76',   // 초록 가지
+    blossomColor: '#f5d020',   // 노랑 꽃 (이미지 오른쪽 노랑 꽃)
+    tableTop:     '#d4a870',   // 우드 테이블 상판 (이미지 테이블)
+    tableLeg:     '#c09060',   // 진한 우드 다리
+    plateColor:   '#f5f0e8',   // 흰 접시
+    bookCover:    '#6a50a0',   // 딥 보라 책표지
+    bookPage:     '#fdf8f0',   // 크림 페이지
+    stemColor:    '#6a9860',   // 초록 줄기
+    lightHousing: '#2a2a2a',   // 다크 조명 하우징 (이미지 검은 레일 조명)
   },
 };

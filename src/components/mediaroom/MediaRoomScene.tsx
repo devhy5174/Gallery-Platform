@@ -12,6 +12,7 @@ import * as THREE from "three";
 import { ROOM, CAMERA_POS, CAMERA_TARGET } from "./constants";
 import { drawInkArt } from "../gallery/artDrawings";
 import type { ArtworkData } from "../gallery/artworkData";
+import { useTheme } from "../../themes/ThemeContext";
 
 const W = ROOM.width;
 const D = ROOM.depth;
@@ -48,6 +49,7 @@ function ArtworkDisplay({
   artW: number;
   centerY: number;
 }) {
+  const { room } = useTheme();
   const matRef   = useRef<THREE.MeshBasicMaterial>(null);
   const canvasRef  = useRef<HTMLCanvasElement | null>(null);
   const textureRef = useRef<THREE.CanvasTexture | null>(null);
@@ -164,12 +166,12 @@ function ArtworkDisplay({
       {/* 베이지 배킹 패널 */}
       <mesh position={[0, 0, -0.02]}>
         <planeGeometry args={[artW + frameT * 2 + 0.5, artH + frameT * 2 + 0.5]} />
-        <meshStandardMaterial color="#f0e9df" roughness={0.9} />
+        <meshStandardMaterial color={room.ceiling} roughness={0.9} />
       </mesh>
       {/* 원목 액자 */}
       <mesh>
         <boxGeometry args={[artW + frameT * 2, artH + frameT * 2, frameD]} />
-        <meshStandardMaterial color="#8b6845" roughness={0.5} />
+        <meshStandardMaterial color={room.frameWood} roughness={0.5} />
       </mesh>
       {/* 작품 */}
       <mesh position={[0, 0, frameD / 2 + 0.003]}>
@@ -297,6 +299,7 @@ function Bench({
   onSit: () => void;
   isSeated: boolean;
 }) {
+  const { room } = useTheme();
   const [hovered, setHovered] = useState(false);
   const matRef = useRef<THREE.MeshStandardMaterial>(null);
   // Html 컴포넌트 첫 마운트 시 React root 초기화 충돌 방지 — 한 프레임 뒤에 표시
@@ -368,7 +371,7 @@ function Bench({
         <boxGeometry args={[2.2, 0.07, 0.42]} />
         <meshStandardMaterial
           ref={matRef}
-          color="#e8ddd0"
+          color={room.bench}
           roughness={0.55}
           emissive="#ffffff"
           emissiveIntensity={0}
@@ -380,7 +383,7 @@ function Bench({
       ).map(([x, z], i) => (
         <mesh key={i} position={[x, 0.2, z]} castShadow>
           <boxGeometry args={[0.055, 0.42, 0.055]} />
-          <meshStandardMaterial color="#c8b59a" roughness={0.65} />
+          <meshStandardMaterial color={room.benchLeg} roughness={0.65} />
         </mesh>
       ))}
     </group>
@@ -407,6 +410,7 @@ export default function MediaRoomScene({
   seatedAt,
   onBenchSit,
 }: Props) {
+  const { room } = useTheme();
   const { camera, size } = useThree();
   const controlsRef = useRef<any>(null);
 
@@ -514,34 +518,34 @@ export default function MediaRoomScene({
       {/* ── 방 구조 ── */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
         <planeGeometry args={[W, D]} />
-        <meshStandardMaterial color="#c0956a" roughness={0.4} />
+        <meshStandardMaterial color={room.floor.primaryColor} roughness={0.4} />
       </mesh>
       <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, wallH, 0]}>
         <planeGeometry args={[W, D]} />
-        <meshStandardMaterial color="#ede5d8" roughness={0.95} />
+        <meshStandardMaterial color={room.ceiling} roughness={0.95} />
       </mesh>
       <mesh position={[0, wallH / 2, -D / 2]} receiveShadow>
         <planeGeometry args={[W, wallH]} />
-        <meshStandardMaterial color="#f0ebe2" roughness={0.88} />
+        <meshStandardMaterial color={room.wall} roughness={0.88} />
       </mesh>
       <mesh position={[0, wallH / 2, D / 2]} rotation={[0, Math.PI, 0]}>
         <planeGeometry args={[W, wallH]} />
-        <meshStandardMaterial color="#ede5d8" roughness={0.9} />
+        <meshStandardMaterial color={room.wall} roughness={0.9} />
       </mesh>
       <mesh position={[-W / 2, wallH / 2, 0]} rotation={[0, Math.PI / 2, 0]} receiveShadow>
         <planeGeometry args={[D, wallH]} />
-        <meshStandardMaterial color="#ede5d8" roughness={0.9} />
+        <meshStandardMaterial color={room.wall} roughness={0.9} />
       </mesh>
       <mesh position={[W / 2, wallH / 2, 0]} rotation={[0, -Math.PI / 2, 0]} receiveShadow>
         <planeGeometry args={[D, wallH]} />
-        <meshStandardMaterial color="#ede5d8" roughness={0.9} />
+        <meshStandardMaterial color={room.wall} roughness={0.9} />
       </mesh>
 
       {/* 걸레받이 */}
       {[-W / 2 + 0.04, W / 2 - 0.04].map((x) => (
         <mesh key={x} position={[x, 0.12, 0]}>
           <boxGeometry args={[0.07, 0.24, D]} />
-          <meshStandardMaterial color="#b9916a" roughness={0.65} />
+          <meshStandardMaterial color={room.baseboard} roughness={0.65} />
         </mesh>
       ))}
 

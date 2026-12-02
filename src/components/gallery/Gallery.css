@@ -371,7 +371,7 @@
 .artwork-modal__frame-inner {
   /* 원목 액자 느낌 */
   padding: 10px;
-  background: #8b6845;
+  background: var(--primary);
   border-radius: 4px;
 }
 

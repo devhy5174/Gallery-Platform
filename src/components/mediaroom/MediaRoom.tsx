@@ -10,15 +10,19 @@ import MediaRoomScene from "./MediaRoomScene";
 import MediaRoomHUD from "./MediaRoomHUD";
 import type { ArtworkData } from "../gallery/artworkData";
 import { AUTO_ADVANCE_MS, CAMERA_POS } from "./constants";
+import { ThemeContext } from "../../themes/ThemeContext";
+import { getTheme } from "../../themes/registry";
 import "./MediaRoom.css";
 
 interface Props {
   artworks: ArtworkData[];
   onExit: () => void;
   onSeatChange?: (seated: boolean) => void;
+  themeId?: string;
 }
 
-export default function MediaRoom({ artworks, onExit, onSeatChange }: Props) {
+export default function MediaRoom({ artworks, onExit, onSeatChange, themeId }: Props) {
+  const theme = getTheme(themeId);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isAutoPlay, setIsAutoPlay] = useState(false);
   const [isThankYou, setIsThankYou] = useState(false);
@@ -76,6 +80,7 @@ export default function MediaRoom({ artworks, onExit, onSeatChange }: Props) {
   return (
     <div className="mr-wrapper">
       <div className={`mr-lights-overlay${lightsOff ? " mr-lights-overlay--off" : ""}`} />
+      <ThemeContext.Provider value={theme}>
       <Canvas
         camera={{ fov: 65, near: 0.1, far: 60, position: CAMERA_POS }}
         gl={{ antialias: true }}
@@ -90,6 +95,7 @@ export default function MediaRoom({ artworks, onExit, onSeatChange }: Props) {
           onBenchSit={handleBenchSit}
         />
       </Canvas>
+      </ThemeContext.Provider>
 
       <MediaRoomHUD
         artwork={artworks[currentIndex]}

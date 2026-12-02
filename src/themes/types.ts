@@ -26,6 +26,8 @@ export interface ThemeLights {
   spotColor: string;
   pointColor: string;
   pointIntensity: number;
+  /** 'spot': 작품 조준 레일 스팟 (기본) | 'cove': 천장 테두리 발광 */
+  mode?: 'spot' | 'cove';
 }
 
 export interface ThemeDecor {

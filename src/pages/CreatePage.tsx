@@ -84,6 +84,7 @@ export default function CreatePage() {
           artworks={galleryArtworks}
           onExit={() => { setMediaSeated(false); setScreen("gallery"); }}
           onSeatChange={setMediaSeated}
+          themeId={localExhibition.themeId}
         />
       )}
 

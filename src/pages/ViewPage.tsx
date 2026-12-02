@@ -113,6 +113,7 @@ export default function ViewPage() {
           artworks={galleryArtworks}
           onExit={() => { setMediaSeated(false); setScreen("gallery"); }}
           onSeatChange={setMediaSeated}
+          themeId={exhibition.themeId}
         />
       )}
 
