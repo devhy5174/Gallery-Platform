@@ -1,16 +1,19 @@
 export type ThemeId = 'default' | 'colorful';
 
 export interface ThemeFloor {
-  type: 'wood' | 'checkerboard';
+  type: 'wood' | 'checkerboard' | 'plain';
   primaryColor: string;
   secondaryColor?: string;   // checkerboard 두 번째 색
   grainColor?: string;       // wood 줄눈 색
+  colors?: string[];         // 멀티컬러 타일 (3색 이상 — 자동 큰 타일)
 }
 
 export interface ThemeRoom {
   wall: string;
+  wallPattern?: 'plain' | 'bubbles'; // 벽지 패턴 (기본 plain)
   ceiling: string;
   beam: string;
+  beamColors?: string[];     // 빔마다 다른 색 (없으면 beam 단일 색)
   track: string;
   baseboard: string;
   bench: string;

@@ -12,18 +12,24 @@ export const colorfulTheme: ThemeConfig = {
     '#c0a8e8', // 라벤더
   ],
   room: {
-    wall:      '#fdf4f0',   // 아이보리 화이트 (이미지 벽)
+    wall:      '#fdf4f0',
+    wallPattern: 'bubbles' as const,
     ceiling:   '#fdfaf8',   // 거의 흰 천장
-    beam:      '#a080c8',   // 보라 빔 (이미지 상단 빔)
+    beam:      '#a080c8',
+    beamColors: [
+      '#8b5ec8', // 보라
+      '#2ab5b0', // 틸
+      '#e8b830', // 골드
+      '#d85a4a', // 코랄
+    ],
     track:     '#2a2a2a',   // 다크 레일 (이미지 검은 레일)
     baseboard: '#d8c8f0',   // 라벤더 걸레받이
     bench:     '#6bbf72',   // 초록 벤치 (이미지 그린 벤치)
     benchLeg:  '#c8a870',   // 우드 톤 다리
     frameWood: '#a080c8',   // 보라 액자 (기본)
     floor: {
-      type: 'checkerboard',
-      primaryColor:   '#dccff0', // 라벤더 타일
-      secondaryColor: '#c8e8de', // 민트 타일
+      type: 'plain',
+      primaryColor: '#f7f5f8',  // 눈 편한 소프트 화이트
     },
   },
   lights: {
