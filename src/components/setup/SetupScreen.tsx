@@ -202,13 +202,13 @@ export default function SetupScreen({ onComplete, initialData, onBack }: Props) 
   return (
     <div className="setup">
       <header className="setup-header">
+        <div className="setup-header__logo">
+          <span className="setup-header__dot" />
+          <span className="setup-header__title">Gallery Platform</span>
+        </div>
         {onBack && (
           <button className="setup-header__back" onClick={onBack}>← 돌아가기</button>
         )}
-        <div className="setup-header__logo">
-          <span className="setup-header__seal">전</span>
-          <span className="setup-header__title">나만의 온라인 전시관</span>
-        </div>
       </header>
 
       {/* 모바일 탭 바 — 데스크톱에서는 CSS로 숨김 */}
