@@ -25,4 +25,5 @@ export interface ExhibitionData {
   description: string;
   artworks: ArtworkItem[];
   themeId?: string;
+  bgm?: string;  // public/music/ 하위 파일명
 }

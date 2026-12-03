@@ -86,6 +86,18 @@
   background: #f0c030;
   color: #2a2040;
 }
+/* 투어 이전/다음 버튼 — 밝은 바 배경에서 보이도록 */
+[data-theme="colorful"] .gallery-mobile-bar__nav {
+  background: rgba(138, 107, 200, 0.12);
+  color: #8a6bc8;
+  border-color: rgba(138, 107, 200, 0.35);
+}
+[data-theme="colorful"] .gallery-mobile-bar__nav:active {
+  background: rgba(138, 107, 200, 0.24);
+}
+[data-theme="colorful"] .gallery-mobile-bar__count {
+  color: #9080a8;
+}
 
 /* 테이블 뷰 버튼 */
 [data-theme="colorful"] .gallery-table-nav {
@@ -128,4 +140,19 @@
 }
 [data-theme="colorful"] .entry-btn-primary:hover {
   background: #7a5ab8;
+}
+
+/* 미디어룸 좌우 버튼 — 컬러풀 배경에서 잘 보이도록 */
+[data-theme="colorful"] .mr-controls__btn {
+  background: rgba(138, 107, 200, 0.82);
+  border-color: rgba(255, 255, 255, 0.5);
+  color: #fff;
+}
+[data-theme="colorful"] .mr-controls__btn:hover {
+  background: rgba(138, 107, 200, 1);
+  border-color: rgba(255, 255, 255, 0.8);
+}
+[data-theme="colorful"] .mr-controls__btn--active {
+  border-color: #f0c030;
+  color: #f0c030;
 }

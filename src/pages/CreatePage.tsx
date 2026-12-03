@@ -89,7 +89,7 @@ export default function CreatePage() {
       )}
 
       {(screen === "gallery" || screen === "media-room") && (
-        <GalleryBgm bottom={screen === "media-room"} mediaSeated={mediaSeated} />
+        <GalleryBgm bottom={screen === "media-room"} mediaSeated={mediaSeated} bgm={localExhibition?.bgm} />
       )}
     </div>
   );

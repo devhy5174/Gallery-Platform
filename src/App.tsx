@@ -99,7 +99,7 @@ function DevApp() {
       )}
 
       {(screen === "gallery" || screen === "media-room") && (
-        <GalleryBgm bottom={screen === "media-room"} mediaSeated={mediaSeated} />
+        <GalleryBgm bottom={screen === "media-room"} mediaSeated={mediaSeated} bgm={exhibition.bgm} />
       )}
     </div>
   );

@@ -7,6 +7,7 @@ import { useState, useRef, useCallback, useEffect } from "react";
 import type { ArtworkItem, ExhibitionData } from "../../types";
 import { MAX_ARTWORKS, SLOT_ORDER } from "../../utils/slotMapper";
 import { THEMES } from "../../themes/registry";
+import { MUSIC_LIST, type MusicTrack } from "../../data/musicList";
 import "./SetupScreen.css";
 
 interface Props {
@@ -40,6 +41,10 @@ export default function SetupScreen({ onComplete, initialData, onBack }: Props) 
   const [title, setTitle] = useState(initialData?.title ?? "");
   const [description, setDescription] = useState(initialData?.description ?? "");
   const [themeId, setThemeId] = useState(initialData?.themeId ?? "default");
+  const [bgm, setBgm] = useState<string | undefined>(initialData?.bgm);
+  const [isMusicOpen, setIsMusicOpen] = useState(false);
+  const [previewingId, setPreviewingId] = useState<string | null>(null);
+  const previewAudioRef = useRef<HTMLAudioElement | null>(null);
   const [artworks, setArtworks] = useState<ArtworkItem[]>(initialData?.artworks ?? []);
   const [selectedId, setSelectedId] = useState<string | null>(initialData?.artworks[0]?.id ?? null);
   const [isDragOver, setIsDragOver] = useState(false);
@@ -163,11 +168,33 @@ export default function SetupScreen({ onComplete, initialData, onBack }: Props) 
     setArtworks((prev) => prev.map((a) => a.id === id ? { ...a, ...patch } : a));
   };
 
+  // ── 음악 미리듣기 ────────────────────────────────────────────
+
+  const stopPreview = useCallback(() => {
+    previewAudioRef.current?.pause();
+    previewAudioRef.current = null;
+    setPreviewingId(null);
+  }, []);
+
+  const togglePreview = useCallback((track: MusicTrack) => {
+    if (previewingId === track.id) { stopPreview(); return; }
+    stopPreview();
+    const audio = new Audio(`${import.meta.env.BASE_URL}music/${track.file}`);
+    audio.volume = 0.5;
+    audio.play().catch(() => {});
+    audio.addEventListener("ended", stopPreview, { once: true });
+    previewAudioRef.current = audio;
+    setPreviewingId(track.id);
+  }, [previewingId, stopPreview]);
+
+  useEffect(() => () => stopPreview(), []);
+
   // ── 완료 ────────────────────────────────────────────────────
 
   const handleSubmit = () => {
     if (!title.trim() || artworks.length === 0) return;
-    onComplete({ title: title.trim(), description: description.trim(), artworks, themeId });
+    stopPreview();
+    onComplete({ title: title.trim(), description: description.trim(), artworks, themeId, bgm });
   };
 
   const canSubmit = title.trim().length > 0 && artworks.length > 0;
@@ -256,6 +283,67 @@ export default function SetupScreen({ onComplete, initialData, onBack }: Props) 
                 </button>
               ))}
             </div>
+          </div>
+
+          {/* 배경음악 선택 */}
+          <div className="setup-field">
+            <label className="setup-label">배경음악</label>
+
+            {/* 트리거 */}
+            <button
+              type="button"
+              className={`setup-music-trigger${isMusicOpen ? " setup-music-trigger--open" : ""}`}
+              onClick={() => setIsMusicOpen((v) => !v)}
+            >
+              <span>
+                {bgm
+                  ? MUSIC_LIST.find((t) => t.file === bgm)?.name ?? bgm
+                  : "없음 (조용히)"}
+              </span>
+              <span className="setup-music-trigger__arrow">{isMusicOpen ? "▲" : "▼"}</span>
+            </button>
+
+            {/* 드롭다운 */}
+            {isMusicOpen && (
+              <ul className="setup-music-dropdown">
+                <li
+                  className={`setup-music-option${!bgm ? " setup-music-option--active" : ""}`}
+                  onClick={() => { stopPreview(); setBgm(undefined); setIsMusicOpen(false); }}
+                >
+                  <span className="setup-music-option__radio">{!bgm ? "●" : "○"}</span>
+                  <span className="setup-music-option__name">없음 (조용히)</span>
+                </li>
+
+                {MUSIC_LIST.map((track) => (
+                  <li key={track.id} className={`setup-music-option${bgm === track.file ? " setup-music-option--active" : ""}`}>
+                    <div
+                      className="setup-music-option__main"
+                      onClick={() => { stopPreview(); setBgm(track.file); setIsMusicOpen(false); }}
+                    >
+                      <span className="setup-music-option__radio">{bgm === track.file ? "●" : "○"}</span>
+                      <div className="setup-music-option__info">
+                        <span className="setup-music-option__name">{track.name}</span>
+                        <span className="setup-music-option__desc">{track.desc}</span>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className={`setup-music-preview${previewingId === track.id ? " setup-music-preview--on" : ""}`}
+                      onClick={(e) => { e.stopPropagation(); togglePreview(track); }}
+                      title={previewingId === track.id ? "정지" : "미리듣기"}
+                    >
+                      {previewingId === track.id ? "■" : "▶"}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {/* 라이선스 표기 — musicList.ts 의 license 필드 */}
+            {bgm && (() => {
+              const lic = MUSIC_LIST.find((t) => t.file === bgm)?.license;
+              return lic ? <p className="setup-music-license">{lic}</p> : null;
+            })()}
           </div>
 
           {/* 전체 작품 정보 편집 — 모바일에선 artworks 탭에서만 표시 */}

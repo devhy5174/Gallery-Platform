@@ -8,7 +8,19 @@ import { useEffect, useRef, useState } from "react";
 import "./Gallery.css";
 import { bgmStore } from "./bgmStore";
 
-export default function GalleryBgm({ bottom, mediaSeated }: { bottom?: boolean; mediaSeated?: boolean }) {
+export default function GalleryBgm({
+  bottom,
+  mediaSeated,
+  bgm,
+}: {
+  bottom?: boolean;
+  mediaSeated?: boolean;
+  bgm?: string;
+}) {
+  const audioSrc = bgm
+    ? `${import.meta.env.BASE_URL}music/${bgm}`
+    : `${import.meta.env.BASE_URL}audio/bgm.mp3`;
+
   const audioRef = useRef<HTMLAudioElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
 
@@ -60,7 +72,7 @@ export default function GalleryBgm({ bottom, mediaSeated }: { bottom?: boolean; 
 
   return (
     <>
-      <audio ref={audioRef} src={`${import.meta.env.BASE_URL}audio/bgm.mp3`} loop preload="auto" />
+      <audio ref={audioRef} src={audioSrc} loop preload="auto" />
 
       {/* 미디어룸에서는 HUD 컨트롤 그룹 안에 버튼이 렌더링되므로 숨김 */}
       {!bottom && <button
