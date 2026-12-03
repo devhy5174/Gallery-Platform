@@ -4,7 +4,9 @@
 
 누구나 자신만의 3D 온라인 전시회를 만들 수 있는 셀프서비스 플랫폼.
 사진 최대 12장을 업로드하면 3D 갤러리에 자동 배치된다.
-나중에 결제(10만원)·회원가입·Supabase·고객별 URL 등을 붙일 예정.
+Supabase 연동·결제(10만원)·회원가입·고객별 URL 기반 완성.
+
+**제작 기간**: 2026-11-26 ~ 2026-12-03 (약 8일)
 
 ---
 
@@ -12,19 +14,23 @@
 
 - React 19 + TypeScript + Vite
 - Three.js + React Three Fiber + Drei
+- React Router v7 (SPA 라우팅)
+- Supabase (DB + Storage)
 - 순수 CSS (CSS 변수 기반 디자인 시스템, `src/index.css`)
-- Supabase 연동 예정 (현재 미구현)
 
 ---
 
 ## 화면 흐름
 
 ```
-SetupScreen → Gallery → MediaRoom
-   (setup)    (gallery)  (media-room)
+LandingPage → SignupPage / CheckoutPage
+                  ↓
+           CreatePage (SetupScreen)
+                  ↓
+           ViewPage → EntryScreen → Gallery → MediaRoom
 ```
 
-App.tsx의 `screen` state가 전환을 관리한다.
+`main.tsx` → React Router; `CreatePage` / `ViewPage`가 Supabase API 경유.
 
 ---
 
@@ -32,28 +38,85 @@ App.tsx의 `screen` state가 전환을 관리한다.
 
 ```
 src/
-├── App.tsx                    # 루트 — 화면 전환 + 전시 데이터 보유
-├── types/index.ts             # AppScreen, ArtworkItem, ExhibitionData
-├── utils/slotMapper.ts        # 업로드 순서 → 12슬롯 ID 매핑 + Viewpoint 타입 + generateViewpoints()
+├── App.tsx                         # 레거시 단일 화면 흐름 (현재 미사용)
+├── main.tsx                        # React Router 엔트리
+├── index.css                       # 글로벌 CSS 변수 (디자인 시스템)
+│
+├── types/index.ts                  # AppScreen, ArtworkItem, ExhibitionData
+├── utils/slotMapper.ts             # 업로드 순서 → 12슬롯 매핑 + generateViewpoints()
+├── lib/
+│   ├── supabase.ts                 # Supabase 클라이언트
+│   └── api.ts                     # 전시·작품·꽃·방명록 CRUD
+├── data/
+│   └── musicList.ts               # 배경음악 목록 + 라이선스 정보
+├── dev/
+│   └── mockExhibition.ts          # DEV_MODE 목 데이터
+│
+├── pages/
+│   ├── LandingPage.tsx / .css     # 소개 + CTA
+│   ├── CreatePage.tsx             # 전시 생성 흐름 (SetupScreen 호스트)
+│   ├── ViewPage.tsx               # 전시 감상 흐름 (Entry→Gallery→MediaRoom 호스트)
+│   ├── SignupPage.tsx             # 회원가입
+│   └── CheckoutPage.tsx           # 결제
+│
+├── themes/                        # 테마 시스템
+│   ├── types.ts                   # ThemeConfig, ThemeRoom, ThemeLights, ThemeDecor, ThemeFloor
+│   ├── ThemeContext.tsx            # ThemeContext + useTheme()
+│   ├── registry.ts                # getTheme(id) — 테마 ID → config 조회
+│   ├── default/config.ts          # 기본 테마 (아이보리·나무·스팟 조명)
+│   └── colorful/
+│       ├── config.ts              # 컬러풀 테마 설정값
+│       └── styles.css             # CSS 변수 override + 버튼·HUD 색상
 │
 ├── components/
+│   ├── auth/
+│   │   └── SignupScreen.tsx / .css
+│   ├── entry/
+│   │   └── EntryScreen.tsx / .css # 전시 입장 화면 (제목·소개·테마·BGM 선택)
+│   ├── payment/
+│   │   └── PaymentScreen.tsx / .css
+│   │
 │   ├── setup/
-│   │   └── SetupScreen.tsx    # 전시 제목/소개 입력 + 사진 업로드 + 작품 편집
+│   │   ├── SetupScreen.tsx        # 전시 설정 — 제목·소개·사진 업로드·테마·BGM 선택
+│   │   └── SetupScreen.css
 │   │
-│   ├── gallery/               # 3D 갤러리 (soon-gallery에서 이식·수정)
-│   │   ├── Gallery.tsx        # 갤러리 메인 — artworks·exhibitionTitle props 받음
-│   │   ├── GalleryArtworks.tsx# 슬롯 위치 정의 + 액자 렌더링 + BackWallSign(전시 제목)
-│   │   ├── GalleryControls.tsx# PC 1인칭 조작 (WASD + 뷰포인트 애니메이션)
-│   │   ├── GalleryControlsMobile.tsx # 모바일 (바닥탭·드래그·D패드·뷰포인트 애니메이션)
-│   │   ├── GalleryHUD.tsx     # 오버레이 UI (PC/모바일 공통, D패드 컴포넌트 포함)
-│   │   ├── dpadStore.ts       # D패드 방향키 상태 (모듈 레벨 공유 store)
-│   │   ├── artworkData.ts     # ArtworkData 인터페이스만 (하드코딩 데이터 없음)
-│   │   ├── constants.ts       # ROOM, COLORS, CAMERA_INITIAL, MOVE_BOUNDS, DOOR_ZONE
-│   │   └── ...                # GalleryRoom, GalleryLights, ArtworkModal, VaseDecor 등
+│   ├── gallery/
+│   │   ├── Gallery.tsx            # 갤러리 메인 — Canvas + HUD + BGM 조율
+│   │   ├── Gallery.css
+│   │   ├── GalleryArtworks.tsx    # 슬롯 위치 + 액자 렌더링 + BackWallSign
+│   │   ├── GalleryControls.tsx    # PC 1인칭 조작 (WASD + 뷰포인트 애니메이션)
+│   │   ├── GalleryControlsMobile.tsx  # 모바일 조작 (바닥탭·드래그·D패드)
+│   │   ├── GalleryHUD.tsx         # 오버레이 UI (PC/모바일 공통)
+│   │   ├── GalleryRoom.tsx        # 벽·바닥·천장·창문 메시 + 테마 적용
+│   │   ├── GalleryLights.tsx      # 조명 — SpotLights / CoveLights (테마별)
+│   │   ├── GalleryBgm.tsx         # BGM 재생 (loop + 볼륨 페이드)
+│   │   ├── GalleryFlowerTable.tsx # 방명록 테이블 씬 (테이블·꽃병·책)
+│   │   ├── ArtworkModal.tsx       # 작품 상세 팝업
+│   │   ├── FlowerModal.tsx / .css # 꽃 선물 모달
+│   │   ├── GuestbookModal.tsx / .css # 방명록 모달
+│   │   ├── FloorRipple.tsx        # 바닥 클릭 리플 애니메이션
+│   │   ├── VaseDecor.tsx          # 꽃병 3D 오브젝트
+│   │   ├── MobileJoystick.tsx / .css
+│   │   ├── artworkData.ts         # ArtworkData 인터페이스
+│   │   ├── artDrawings.ts         # 절차적 텍스처 (캔버스 드로잉)
+│   │   ├── bgmStore.ts            # BGM 재생 상태 모듈 store
+│   │   ├── dpadStore.ts           # D패드 방향키 상태 모듈 store
+│   │   └── constants.ts           # ROOM, COLORS, CAMERA_INITIAL 등
 │   │
-│   └── mediaroom/             # 미디어 룸 (슬라이드쇼 자동 감상)
-│       ├── MediaRoom.tsx      # artworks prop 받아서 슬라이드쇼
-│       └── MediaRoomScene.tsx # 3D 씬 + 슬라이드쇼 로직
+│   ├── mediaroom/
+│   │   ├── MediaRoom.tsx          # 미디어룸 메인 (테마 주입 포함)
+│   │   ├── MediaRoomScene.tsx     # 3D 씬 + 슬라이드쇼 로직 (테마 적용)
+│   │   ├── MediaRoomHUD.tsx       # 미디어룸 HUD
+│   │   ├── MediaRoom.css
+│   │   └── constants.ts
+│   │
+│   └── guestbook/
+│       └── FlowerGuestbook.tsx / .css  # 꽃 방명록 (공개 감상용)
+│
+public/
+└── music/                         # 배경음악 MP3 파일
+    ├── TRACKS.md                  # 트랙 목록 + 추가 방법
+    └── *.mp3                      # 소문자 파일명으로 등록
 ```
 
 ---
@@ -62,8 +125,9 @@ src/
 
 ```
 사용자 업로드 (File)
-  → URL.createObjectURL(file) = blob URL
+  → URL.createObjectURL(file) = blob URL   [CreatePage 세션 한정]
   → ArtworkItem[] (types/index.ts)
+  → Supabase Storage 업로드 → 공개 URL
   → assignSlots() (slotMapper.ts)
   → ArtworkData[] (슬롯 ID: "left-7", "right-1" 등)
   → Gallery / MediaRoom에 props로 주입
@@ -88,15 +152,45 @@ src/
 
 ---
 
+## 테마 시스템
+
+```
+ThemeId: 'default' | 'colorful'
+
+ThemeConfig {
+  id, label
+  frameColors?: string[]       # 액자 색상 사이클
+  room: ThemeRoom              # 벽·바닥·천장·보·벤치 등 색상 + wallPattern + beamColors
+  lights: ThemeLights          # 조명 색·강도 + mode: 'spot' | 'cove'
+  decor: ThemeDecor            # 화분·테이블·책 색상
+}
+```
+
+- **default**: 아이보리 벽 + 나무 바닥 + 스팟 조명
+- **colorful**: 버블 벽지 + 흰 바닥 + 코브 조명 + Jua 폰트 + 파스텔 액자
+
+테마 CSS는 `[data-theme="id"]` 셀렉터로 변수 override (`src/themes/colorful/styles.css`).
+ThemeContext는 R3F Canvas 안에서도 `useTheme()`으로 접근 가능.
+
+---
+
+## 배경음악 (BGM)
+
+- 트랙 목록: `src/data/musicList.ts` (id, name, desc, file, license)
+- 파일 위치: `public/music/*.mp3` (소문자 파일명)
+- SetupScreen에서 드롭다운으로 선택 + 미리듣기 가능
+- `ExhibitionData.bgm` → `GalleryBgm`이 loop 재생
+- 추가 방법: `public/music/TRACKS.md` 참조
+
+---
+
 ## 모바일 조작 (GalleryControlsMobile)
 
 - **바닥 탭**: 해당 위치로 자동 이동
-- **드래그**: 시점 회전 (자연스러운 터치 방향, `euler += dx`)
+- **드래그**: 시점 회전 (`euler += dx`)
 - **D패드**: 꾹 눌러 연속 이동 (dpadStore 경유)
 - **작품 탭**: ArtworkModal 오픈
 - **투어 모드 (artworkIdx >= 0)**: 드래그·바닥탭·D패드 전부 잠금
-
-### 잠금 조건
 
 | 상태                      | 드래그 | 바닥탭 | D패드 |
 | ------------------------- | ------ | ------ | ----- |
@@ -111,31 +205,45 @@ src/
 - **WASD / 방향키**: 이동
 - **마우스**: 시점 (PointerLockControls)
 - **투어 모드**: PointerLockControls 비활성, 카메라 뷰포인트 애니메이션 (ease-out cubic)
-- **클릭 유도 오버레이**: "작품 감상하기" 버튼 포함
+- **바닥 클릭**: 해당 위치로 이동 + 리플 애니메이션
 
 ---
 
 ## CSS 디자인 시스템 (`src/index.css`)
 
 ```css
---bg: #f7f3eb /* 아이보리 배경 */ --surface: #fffcf7 --text-h: #292724
-  --primary: #76563e /* 갈색 */ --accent: #a64b3c /* 붉은 인장색 */
-  --border: #ddd0bd --sans: Pretendard / Noto Sans KR --heading: Noto Serif KR /
-  Nanum Myeongjo;
+--bg: #f7f3eb        /* 아이보리 배경 */
+--surface: #fffcf7
+--text-h: #292724
+--primary: #76563e   /* 갈색 */
+--accent: #a64b3c    /* 붉은 인장색 */
+--border: #ddd0bd
+--sans: Pretendard / Noto Sans KR
+--heading: Noto Serif KR / Nanum Myeongjo
 ```
+
+---
+
+## Supabase 스키마
+
+```sql
+exhibitions (id, slug, title, description, theme_id, bgm, created_at, user_id)
+artworks    (id, exhibition_id, slot_id, image_url, title, description, order_index)
+flowers     (id, exhibition_id, sender_name, flower_type, message, created_at)
+guestbook   (id, exhibition_id, name, message, created_at)
+```
+
+`exhibitions.theme_id` 와 `exhibitions.bgm` 컬럼이 테마·음악 선택을 저장한다.
 
 ---
 
 ## 아직 구현 안 된 것 (다음 단계)
 
-- [ ] Supabase 연동 (전시 데이터 저장·불러오기)
-- [ ] 회원가입 / 결제 (10만원)
-- [ ] 고객별 고유 URL 생성 (`/gallery/[id]`)
-- [ ] 테마 선택 (문인화 / 유치원·학교 / 픽셀 등)
-- [ ] 전시 제목·소개 수정 (SetupScreen으로 돌아가기)
-- [ ] 사진 aspect ratio 맞는 액자 크기 (현재 고정 1.1×1.4)
-- [ ] 작품 순서를 슬롯 위치와 연동 (현재 중요도 순 고정)
-- [ ] 모바일 SetupScreen UX 개선 (드래그 순서 변경 등)
+- [ ] 결제 실제 연동 (PortOne / Toss Payments)
+- [ ] 추가 테마 — 문인화, 유치원·학교, 픽셀 등 (`colorful` 하나만 완성)
+- [ ] 전시 수정 화면 (SetupScreen으로 돌아가 편집)
+- [ ] 모바일 SetupScreen 드래그 순서 변경 UX
+- [ ] 작품 설명 TTS / 오디오 가이드
 
 ---
 
@@ -143,6 +251,5 @@ src/
 
 - 기존 soon-gallery 코드를 최대한 재사용한다
 - 불필요한 외부 라이브러리 추가 금지
-- Blob URL은 세션 한정 (새로고침 시 소멸) — Supabase 연동 전까지 허용
-- 새 기능 추가 시 soon-gallery와의 동기화 여부를 항상 확인한다
 - 요청한 기능만 구현하고 범위를 임의로 확장하지 않는다
+- 새 기능 추가 시 soon-gallery와의 동기화 여부를 항상 확인한다
