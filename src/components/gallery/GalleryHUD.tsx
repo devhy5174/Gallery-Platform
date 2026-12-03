@@ -86,10 +86,10 @@ export default function GalleryHUD({
           ← 돌아가기
         </button>
         <button className="gallery-table-nav__book" onClick={onOpenGuestbook}>
-          📖 방명록
+          방명록
         </button>
         <button className="gallery-table-nav__give" onClick={onGiveFlower}>
-          🌸 꽃 선물하기
+          꽃 선물하기
         </button>
       </div>
     );

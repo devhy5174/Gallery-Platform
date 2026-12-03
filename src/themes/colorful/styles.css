@@ -99,25 +99,47 @@
   color: #9080a8;
 }
 
-/* 테이블 뷰 버튼 */
+/* 테이블 뷰 버튼 — 풀 width 불투명 바 */
 [data-theme="colorful"] .gallery-table-nav {
-  background: rgba(253, 244, 240, 0.97);
-  border-bottom: 2px solid #e0d0f0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  transform: none;
+  background: rgba(253, 244, 240, 0.98);
+  border-top: 2px solid #e0d0f0;
+  padding: 12px 20px calc(12px + env(safe-area-inset-bottom, 0px));
+  backdrop-filter: blur(12px);
 }
 [data-theme="colorful"] .gallery-table-nav__back {
+  background: transparent;
+  border: 1.5px solid #e0d0f0;
   color: #9080a8;
+  border-radius: 24px;
+  padding: 11px 20px;
+  box-shadow: none;
+}
+[data-theme="colorful"] .gallery-table-nav__back:hover {
+  background: rgba(138, 107, 200, 0.06);
 }
 [data-theme="colorful"] .gallery-table-nav__book {
   background: #6ec4c0;
   color: #fff;
-  border-radius: 8px;
-  padding: 6px 14px;
+  border-radius: 24px;
+  padding: 11px 22px;
+  box-shadow: 0 4px 12px rgba(110, 196, 192, 0.35);
+}
+[data-theme="colorful"] .gallery-table-nav__book:hover {
+  background: #5ab5b1;
 }
 [data-theme="colorful"] .gallery-table-nav__give {
   background: #f0c030;
   color: #2a2040;
-  border-radius: 8px;
-  padding: 6px 14px;
+  border-radius: 24px;
+  padding: 11px 22px;
+  box-shadow: 0 4px 12px rgba(240, 192, 48, 0.35);
+}
+[data-theme="colorful"] .gallery-table-nav__give:hover {
+  background: #e0b020;
 }
 
 /* 방명록 이름 색 */
