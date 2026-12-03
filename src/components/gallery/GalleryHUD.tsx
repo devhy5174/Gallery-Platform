@@ -51,6 +51,8 @@ interface Props {
   onGiveFlower?: () => void;
   onOpenGuestbook?: () => void;
   onLeaveTable?: () => void;
+  mobileIntroShown?: boolean;
+  onMobileIntroClose?: () => void;
 }
 
 export default function GalleryHUD({
@@ -71,9 +73,10 @@ export default function GalleryHUD({
   onGiveFlower,
   onOpenGuestbook,
   onLeaveTable,
+  mobileIntroShown = false,
+  onMobileIntroClose,
 }: Props) {
   const [navOpen, setNavOpen] = useState(false);
-  const [mobileIntroShown, setMobileIntroShown] = useState(false);
   const handleExit = () => {
     if (document.pointerLockElement) document.exitPointerLock();
     onExit();
@@ -120,13 +123,13 @@ export default function GalleryHUD({
               </p>
               <button
                 className="gallery-overlay__tour-btn btn btn-primary"
-                onClick={() => setMobileIntroShown(true)}
+                onClick={() => onMobileIntroClose?.()}
               >
                 전시회 둘러보기
               </button>
               <button
                 className="gallery-overlay__exit btn btn-outline"
-                onClick={() => { setMobileIntroShown(true); handleExit(); }}
+                onClick={() => { onMobileIntroClose?.(); handleExit(); }}
               >
                 ← 입장 화면으로
               </button>

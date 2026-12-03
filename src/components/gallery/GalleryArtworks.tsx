@@ -78,44 +78,23 @@ function ArtFrame({ artwork, frameColor }: { artwork: ArtworkData; frameColor: s
 export function BackWallSign({ title }: { title: string }) {
   const theme = useTheme();
   const headingFont = theme.fonts?.heading ?? "Georgia, serif";
-  const sansFont    = theme.fonts?.sans    ?? "sans-serif";
 
   const buildTexture = useCallback(() => {
     const canvas = document.createElement("canvas");
     canvas.width = 1024;
-    canvas.height = 320;
+    canvas.height = 180;
     const ctx = canvas.getContext("2d")!;
-    ctx.clearRect(0, 0, 1024, 320);
+    ctx.clearRect(0, 0, 1024, 180);
 
     const displayTitle = title.length > 20 ? title.slice(0, 20) + "…" : title;
 
     ctx.font = `500 68px ${headingFont}`;
     ctx.fillStyle = "#292724";
     ctx.textAlign = "center";
-    ctx.fillText(displayTitle, 490, 110);
-
-    ctx.fillStyle = "#a64b3c";
-    ctx.beginPath();
-    ctx.arc(870, 78, 28, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#f8f4ed";
-    ctx.font = `bold 26px ${headingFont}`;
-    ctx.fillText("전", 870, 88);
-
-    ctx.strokeStyle = "#a0896e";
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(260, 148);
-    ctx.lineTo(760, 148);
-    ctx.stroke();
-
-    ctx.font = `400 36px ${sansFont}`;
-    ctx.fillStyle = "#8b7360";
-    ctx.textAlign = "center";
-    ctx.fillText("온라인 전시관", 512, 220);
+    ctx.fillText(displayTitle, 512, 115);
 
     return new THREE.CanvasTexture(canvas);
-  }, [title, headingFont, sansFont]);
+  }, [title, headingFont]);
 
   const [signTexture, setSignTexture] = useState<THREE.CanvasTexture>(() => buildTexture());
 
@@ -128,8 +107,8 @@ export function BackWallSign({ title }: { title: string }) {
   }, [buildTexture]);
 
   return (
-    <mesh position={[0, 3.1, -12.97]}>
-      <planeGeometry args={[5.8, 1.8]} />
+    <mesh position={[0, 3.4, -12.97]}>
+      <planeGeometry args={[5.8, 1.0]} />
       <meshBasicMaterial map={signTexture} transparent />
     </mesh>
   );

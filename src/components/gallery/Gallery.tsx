@@ -62,6 +62,7 @@ export default function Gallery({ artworks, exhibitionTitle, onExit, onEnterMedi
   const [flowerModalOpen, setFlowerModalOpen] = useState(false);
   const [guestbookOpen, setGuestbookOpen] = useState(false);
   const [flowers, setFlowers] = useState<FlowerEntry[]>(initialFlowers ?? []);
+  const [mobileIntroShown, setMobileIntroShown] = useState(false);
   const [ripple, setRipple] = useState<{ x: number; z: number; id: number } | null>(null);
   const flowerTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -136,7 +137,7 @@ export default function Gallery({ artworks, exhibitionTitle, onExit, onEnterMedi
             onFloorClick={(pos) => setRipple({ ...pos, id: Date.now() })}
             artworkIdx={artworkIdx}
             viewpoints={viewpoints}
-            isModalOpen={!!selectedArtwork || flowerModalOpen || guestbookOpen}
+            isModalOpen={!!selectedArtwork || flowerModalOpen || guestbookOpen || !mobileIntroShown}
             tableView={tableView}
           />
         ) : (
@@ -173,6 +174,8 @@ export default function Gallery({ artworks, exhibitionTitle, onExit, onEnterMedi
         onGiveFlower={handleGiveFlower}
         onOpenGuestbook={() => setGuestbookOpen(true)}
         onLeaveTable={() => setTableView(false)}
+        mobileIntroShown={mobileIntroShown}
+        onMobileIntroClose={() => setMobileIntroShown(true)}
       />
 
       {selectedArtwork && (
