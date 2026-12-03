@@ -56,6 +56,7 @@ export const colorfulTheme: ThemeConfig = {
     bookCover:    '#6a50a0',   // 딥 보라 책표지
     bookPage:     '#fdf8f0',   // 크림 페이지
     stemColor:    '#6a9860',   // 초록 줄기
+    carpetColor:  '#f0ebff',   // 라벤더 카펫
     lightHousing: '#2a2a2a',   // 다크 조명 하우징 (이미지 검은 레일 조명)
   },
 };

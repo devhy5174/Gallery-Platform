@@ -44,6 +44,7 @@ export interface ThemeDecor {
   bookCover: string;      // 방명록 표지
   bookPage: string;       // 방명록 페이지
   stemColor: string;      // 꽃 줄기
+  carpetColor?: string;   // 테이블 아래 카펫
   lightHousing: string;   // 조명 하우징
 }
 

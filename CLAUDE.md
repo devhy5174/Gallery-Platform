@@ -3,7 +3,7 @@
 ## 프로젝트 개요
 
 누구나 자신만의 3D 온라인 전시회를 만들 수 있는 셀프서비스 플랫폼.
-사진 최대 12장을 업로드하면 3D 갤러리에 자동 배치된다.
+사진 최대 20장(기본 12 + 추가 8)을 업로드하면 3D 갤러리에 자동 배치된다.
 Supabase 연동·결제(10만원)·회원가입·고객별 URL 기반 완성.
 
 **제작 기간**: 2026-11-26 ~ 2026-12-03 (약 8일)
@@ -43,7 +43,7 @@ src/
 ├── index.css                       # 글로벌 CSS 변수 (디자인 시스템)
 │
 ├── types/index.ts                  # AppScreen, ArtworkItem, ExhibitionData
-├── utils/slotMapper.ts             # 업로드 순서 → 12슬롯 매핑 + generateViewpoints()
+├── utils/slotMapper.ts             # 업로드 순서 → 최대 20슬롯 균등 배치 + generateViewpoints()
 ├── lib/
 │   ├── supabase.ts                 # Supabase 클라이언트
 │   └── api.ts                     # 전시·작품·꽃·방명록 CRUD
@@ -90,7 +90,7 @@ src/
 │   │   ├── GalleryRoom.tsx        # 벽·바닥·천장·창문 메시 + 테마 적용
 │   │   ├── GalleryLights.tsx      # 조명 — SpotLights / CoveLights (테마별)
 │   │   ├── GalleryBgm.tsx         # BGM 재생 (loop + 볼륨 페이드)
-│   │   ├── GalleryFlowerTable.tsx # 방명록 테이블 씬 (테이블·꽃병·책)
+│   │   ├── GalleryFlowerTable.tsx # 방명록 테이블 씬 (슬랩 테이블·카펫·꽃병·책)
 │   │   ├── ArtworkModal.tsx       # 작품 상세 팝업
 │   │   ├── FlowerModal.tsx / .css # 꽃 선물 모달
 │   │   ├── GuestbookModal.tsx / .css # 방명록 모달
@@ -133,17 +133,22 @@ public/
   → Gallery / MediaRoom에 props로 주입
 ```
 
-### 슬롯 배치 순서 (시각적 중요도 순)
+### 슬롯 배치 순서 (시각적 중요도 순, 최대 20점)
 
-| 순서  | 슬롯 ID                            | 위치                     |
-| ----- | ---------------------------------- | ------------------------ |
-| 1     | back-main                          | 뒷벽 메인 (대형, 2×2.6m) |
-| 2     | left-7                             | 왼쪽 가운데              |
-| 3     | right-7                            | 오른쪽 가운데            |
-| 4     | front-2                            | 앞벽 중앙                |
-| 5~8   | left-1, right-1, left-n5, right-n5 | 좌우벽                   |
-| 9~10  | front-1, front-3                   | 앞벽 좌우                |
-| 11~12 | back-left-1, back-right-1          | 뒷벽 사이드              |
+| 순서   | 슬롯 ID                                          | 위치                      |
+| ------ | ------------------------------------------------ | ------------------------- |
+| 1      | back-main                                        | 뒷벽 메인 (대형, 2×2.6m)  |
+| 2      | left-7                                           | 왼쪽 가운데               |
+| 3      | right-7                                          | 오른쪽 가운데             |
+| 4      | front-2                                          | 앞벽 중앙                 |
+| 5~8    | left-1, right-1, left-n5, right-n5               | 좌우벽                    |
+| 9~10   | front-1, front-3                                 | 앞벽 좌우                 |
+| 11~12  | back-left-1, back-right-1                        | 뒷벽 사이드               |
+| 13~16  | left-11, left-4, right-11, right-4               | 좌우벽 추가               |
+| 17~18  | right-n8, right-n11                              | 오른쪽벽 추가             |
+| 19~20  | front-mid-left, front-mid-right                  | 앞벽 보조                 |
+
+벽면별 균등 배분: `evenSpread(n, min, max)` → `(max-min)/(n+1)` 간격으로 자동 계산 (`slotMapper.ts`)
 
 ### 뷰포인트 (모바일/PC 투어)
 
@@ -160,14 +165,17 @@ ThemeId: 'default' | 'colorful'
 ThemeConfig {
   id, label
   frameColors?: string[]       # 액자 색상 사이클
+  fonts?: ThemeFonts           # heading/sans — CanvasTexture 텍스트용
   room: ThemeRoom              # 벽·바닥·천장·보·벤치 등 색상 + wallPattern + beamColors
   lights: ThemeLights          # 조명 색·강도 + mode: 'spot' | 'cove'
-  decor: ThemeDecor            # 화분·테이블·책 색상
+  decor: ThemeDecor            # 화분·테이블·카펫·책 색상 (carpetColor?: string 포함)
 }
 ```
 
-- **default**: 아이보리 벽 + 나무 바닥 + 스팟 조명
-- **colorful**: 버블 벽지 + 흰 바닥 + 코브 조명 + Jua 폰트 + 파스텔 액자
+- **default**: 아이보리 벽 + 나무 바닥 + 스팟 조명 + 스톤 슬랩 테이블 + 크림 카펫
+- **colorful**: 대형 파스텔 원형 벽지 + 흰 바닥 + 코브 조명 + Jua 폰트 + 파스텔 액자 + 라벤더 카펫
+
+벽지 원형 패턴: `createBubbleWallTexture()` — 타일 경계 seamless를 위해 9방향 반복 드로우.
 
 테마 CSS는 `[data-theme="id"]` 셀렉터로 변수 override (`src/themes/colorful/styles.css`).
 ThemeContext는 R3F Canvas 안에서도 `useTheme()`으로 접근 가능.

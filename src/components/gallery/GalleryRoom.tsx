@@ -176,41 +176,35 @@ function createBubbleWallTexture(): THREE.CanvasTexture {
   bg.addColorStop(0, "#fef6f0"); bg.addColorStop(1, "#fdf4f2");
   ctx.fillStyle = bg; ctx.fillRect(0, 0, size, size);
 
-  // [cx%, cy%, r%, R, G, B, opacity]
+  // [cx%, cy%, r%, R, G, B, opacity]  — 큰 원 5개, 타일 경계에서 겹치게
   const bubbles: [number, number, number, number, number, number, number][] = [
-    // 왼쪽 클러스터
-    [0.05, 0.72, 0.14, 245, 190, 200, 0.42],
-    [0.18, 0.88, 0.17, 205, 178, 232, 0.38],
-    [0.04, 0.45, 0.10, 162, 218, 210, 0.35],
-    [0.25, 0.80, 0.08, 245, 190, 200, 0.30],
-    [0.12, 0.25, 0.05, 205, 178, 232, 0.50],
-    [0.35, 0.15, 0.03, 205, 178, 232, 0.55],
-    // 중앙 (희박)
-    [0.43, 0.58, 0.025, 162, 218, 210, 0.40],
-    [0.52, 0.73, 0.028, 245, 230, 150, 0.42],
-    [0.60, 0.35, 0.022, 205, 178, 232, 0.45],
-    // 오른쪽 클러스터
-    [0.79, 0.62, 0.13, 190, 205, 240, 0.40],
-    [0.91, 0.72, 0.16, 205, 178, 232, 0.42],
-    [0.86, 0.40, 0.11, 240, 185, 205, 0.36],
-    [0.97, 0.55, 0.12, 245, 230, 150, 0.38],
-    [0.79, 0.22, 0.055, 245, 230, 150, 0.52],
-    [0.91, 0.15, 0.030, 205, 178, 232, 0.48],
-    [0.72, 0.48, 0.045, 162, 218, 210, 0.38],
-    [0.67, 0.78, 0.032, 190, 205, 240, 0.42],
-    [0.30, 0.45, 0.025, 245, 190, 200, 0.38],
+    [0.08, 0.55, 0.30, 195, 170, 230, 0.48],  // 라벤더 — 좌측 절반 걸침
+    [0.42, 0.72, 0.25, 245, 185, 185, 0.46],  // 코랄 핑크
+    [0.38, 0.28, 0.20, 248, 220, 110, 0.44],  // 옐로우
+    [0.78, 0.48, 0.28, 170, 215, 240, 0.46],  // 스카이 블루
+    [0.70, 0.88, 0.14, 145, 210, 200, 0.44],  // 틸 (작은 악센트)
   ];
 
-  bubbles.forEach(([cx, cy, r, R, G, B, opacity]) => {
-    const x = cx * size, y = cy * size, radius = r * size;
-    const grad = ctx.createRadialGradient(
-      x - radius * 0.25, y - radius * 0.25, 0, x, y, radius,
-    );
-    grad.addColorStop(0, `rgba(${R},${G},${B},${Math.min(1, opacity * 1.4)})`);
-    grad.addColorStop(0.55, `rgba(${R},${G},${B},${opacity})`);
-    grad.addColorStop(1, `rgba(${R},${G},${B},0)`);
+  const drawBubble = (x: number, y: number, radius: number, R: number, G: number, B: number, opacity: number) => {
+    const grad = ctx.createRadialGradient(x, y, 0, x, y, radius);
+    grad.addColorStop(0,    `rgba(${R},${G},${B},${opacity})`);
+    grad.addColorStop(0.80, `rgba(${R},${G},${B},${opacity})`);
+    grad.addColorStop(1,    `rgba(${R},${G},${B},0)`);
     ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2);
     ctx.fillStyle = grad; ctx.fill();
+  };
+
+  // 타일링 경계에서 잘리지 않도록 각 버블을 9방향(±size)으로 반복 드로우
+  bubbles.forEach(([cx, cy, r, R, G, B, opacity]) => {
+    const bx = cx * size, by = cy * size, radius = r * size;
+    for (let dx = -1; dx <= 1; dx++) {
+      for (let dy = -1; dy <= 1; dy++) {
+        const x = bx + dx * size;
+        const y = by + dy * size;
+        if (x + radius < 0 || x - radius > size || y + radius < 0 || y - radius > size) continue;
+        drawBubble(x, y, radius, R, G, B, opacity);
+      }
+    }
   });
 
   const tex = new THREE.CanvasTexture(canvas);
@@ -279,12 +273,12 @@ export default function GalleryRoom() {
   const bubbleTex = useMemo(() => {
     if (r.wallPattern !== 'bubbles') return null;
     const base = createBubbleWallTexture();
-    // 짧은 벽 (W=12m): 2 반복
+    // 짧은 벽 12m×4.5m — ry=rx×(4.5/12)으로 원형 유지
     const short = base.clone();
-    short.repeat.set(2, 0.75); short.needsUpdate = true;
-    // 긴 벽 (D=26m): 4 반복
+    short.repeat.set(1.2, 0.45); short.needsUpdate = true;
+    // 긴 벽 22.3m×4.5m — ry=rx×(4.5/22.3)
     const long = base.clone();
-    long.repeat.set(4, 0.75); long.needsUpdate = true;
+    long.repeat.set(2.5, 0.50); long.needsUpdate = true;
     return { short, long };
   }, [r.wallPattern]);
 

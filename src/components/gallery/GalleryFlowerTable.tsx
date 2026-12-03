@@ -30,9 +30,9 @@ const CELADON    = "#f2ede6";   // 백자 항아리 동일
 
 const TABLE_W        = 1.8;
 const TABLE_D        = 0.68;
-const TABLE_BOX_H    = 0.055;
+const TABLE_BOX_H    = 0.07;
 const TABLE_CENTER_Y = 0.85;
-const TABLE_SURFACE  = TABLE_CENTER_Y + TABLE_BOX_H / 2;  // 0.8775
+const TABLE_SURFACE  = TABLE_CENTER_Y + TABLE_BOX_H / 2;  // 0.885
 
 // 접시: 테이블 왼쪽 / 책: 오른쪽
 const TX = TABLE_POSITION[0];
@@ -157,29 +157,42 @@ function GuestbookBook({ coverColor, pageColor }: { coverColor: string; pageColo
   );
 }
 
+// ── 카펫 ────────────────────────────────────────────────────
+
+function Carpet({ color }: { color: string }) {
+  return (
+    <mesh position={[TX, 0.003, TZ]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      <planeGeometry args={[2.9, 1.8]} />
+      <meshStandardMaterial color={color} roughness={0.96} />
+    </mesh>
+  );
+}
+
 // ── 테이블 ───────────────────────────────────────────────────
 
 function Table({ topColor, legColor }: { topColor: string; legColor: string }) {
-  const legR = 0.040;
-  const legXZs: [number, number][] = [
-    [ TABLE_W / 2 - 0.10,  TABLE_D / 2 - 0.08],
-    [-TABLE_W / 2 + 0.10,  TABLE_D / 2 - 0.08],
-    [ TABLE_W / 2 - 0.10, -TABLE_D / 2 + 0.08],
-    [-TABLE_W / 2 + 0.10, -TABLE_D / 2 + 0.08],
-  ];
+  const legW = 0.36;
+  const legD = TABLE_D - 0.02;
+  const legH = TABLE_CENTER_Y - TABLE_BOX_H / 2;   // 0.815
+  const legX = TABLE_W / 2 - legW / 2 - 0.02;      // 0.70
 
   return (
     <group position={[TX, 0, TZ]}>
+      {/* 상판 슬랩 */}
       <mesh position={[0, TABLE_CENTER_Y, 0]} castShadow receiveShadow>
         <boxGeometry args={[TABLE_W, TABLE_BOX_H, TABLE_D]} />
-        <meshStandardMaterial color={topColor} roughness={0.42} />
+        <meshStandardMaterial color={topColor} roughness={0.40} metalness={0.02} />
       </mesh>
-      {legXZs.map(([lx, lz], i) => (
-        <mesh key={i} position={[lx, TABLE_CENTER_Y / 2, lz]} castShadow>
-          <cylinderGeometry args={[legR, legR, TABLE_CENTER_Y - 0.03, 8]} />
-          <meshStandardMaterial color={legColor} roughness={0.52} />
-        </mesh>
-      ))}
+      {/* 왼쪽 판 다리 */}
+      <mesh position={[-legX, legH / 2, 0]} castShadow receiveShadow>
+        <boxGeometry args={[legW, legH, legD]} />
+        <meshStandardMaterial color={legColor} roughness={0.45} metalness={0.02} />
+      </mesh>
+      {/* 오른쪽 판 다리 */}
+      <mesh position={[legX, legH / 2, 0]} castShadow receiveShadow>
+        <boxGeometry args={[legW, legH, legD]} />
+        <meshStandardMaterial color={legColor} roughness={0.45} metalness={0.02} />
+      </mesh>
     </group>
   );
 }
@@ -199,6 +212,7 @@ export default function GalleryFlowerTable({ flowers }: Props) {
 
   return (
     <group>
+      <Carpet color={decor.carpetColor ?? "#e3ddd5"} />
       <Table topColor={decor.tableTop} legColor={decor.tableLeg} />
       <CeladonPlate color={decor.plateColor} />
       <GuestbookBook coverColor={decor.bookCover} pageColor={decor.bookPage} />
