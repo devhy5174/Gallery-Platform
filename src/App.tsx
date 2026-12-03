@@ -43,7 +43,7 @@ function DevApp() {
   };
 
   return (
-    <div className="app" data-theme={exhibition.themeId ?? "default"}>
+    <div className="app" data-theme={screen === "setup" ? "default" : (exhibition.themeId ?? "default")}>
       {screen === "setup" && (
         <SetupScreen
           onComplete={handleSetupComplete}

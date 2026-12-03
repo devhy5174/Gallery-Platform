@@ -50,7 +50,7 @@ export default function CreatePage() {
   };
 
   return (
-    <div className="app" data-theme={localExhibition?.themeId ?? "default"}>
+    <div className="app" data-theme={screen === "setup" ? "default" : (localExhibition?.themeId ?? "default")}>
       {screen === "setup" && (
         <SetupScreen
           onComplete={handleSetupComplete}
