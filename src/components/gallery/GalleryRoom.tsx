@@ -61,7 +61,7 @@ function CheckerFloorMaterial({
   const texture = useMemo(() => {
     const canvas = document.createElement("canvas");
 
-    if (isMarble && colors) {
+    if (colors) {
       // ── 멀티컬러 대리석 타일 ──
       const cols = Math.ceil(Math.sqrt(colors.length));
       const rows = Math.ceil(colors.length / cols);

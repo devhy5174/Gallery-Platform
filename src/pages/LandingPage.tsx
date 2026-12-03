@@ -29,14 +29,16 @@ export default function LandingPage() {
 
   return (
     <div className="landing">
-
       {/* ── 헤더 ── */}
       <header className="landing__header">
         <div className="landing__logo">
           <span className="landing__seal">전</span>
           <span className="landing__logo-text">온라인 전시관</span>
         </div>
-        <button className="landing__header-cta" onClick={() => navigate("/create")}>
+        <button
+          className="landing__header-cta"
+          onClick={() => navigate("/create")}
+        >
           전시 만들기
         </button>
       </header>
@@ -45,10 +47,14 @@ export default function LandingPage() {
       <section className="landing__hero">
         <p className="landing__eyebrow">셀프서비스 3D 갤러리 플랫폼</p>
         <h1 className="landing__headline">
-          나만의 온라인<br />전시관을 만드세요
+          나만의 온라인
+          <br />
+          전시관을 만드세요
         </h1>
         <p className="landing__subheadline">
-          사진 최대 12장을 올리면<br className="landing__br-mobile" /> 3D 갤러리에 자동으로 배치됩니다.<br />
+          사진 최대 12장을 올리면
+          <br className="landing__br-mobile" /> 3D 갤러리에 자동으로 배치됩니다.
+          <br />
           결제 전에 먼저 직접 체험해보세요.
         </p>
         <button className="landing__cta" onClick={() => navigate("/create")}>
@@ -83,7 +89,10 @@ export default function LandingPage() {
             <li>✓ 무제한 공유 · QR 코드</li>
             <li>✓ 전시 내용 언제든 수정</li>
           </ul>
-          <button className="landing__cta landing__cta--accent" onClick={() => navigate("/create")}>
+          <button
+            className="landing__cta landing__cta--accent"
+            onClick={() => navigate("/create")}
+          >
             지금 만들어보기 →
           </button>
         </div>
@@ -91,9 +100,8 @@ export default function LandingPage() {
 
       {/* ── 푸터 ── */}
       <footer className="landing__footer">
-        <p>© 2025 온라인 전시관</p>
+        <p>© 2027 온라인 전시관</p>
       </footer>
-
     </div>
   );
 }

@@ -4,9 +4,9 @@
  */
 
 import { useMemo, useState, useEffect, useCallback } from "react";
+import { COLORS } from "./constants";
 import * as THREE from "three";
 import { createArtTexture } from "./artDrawings";
-import { COLORS } from "./constants";
 import type { ArtworkData } from "./artworkData";
 import { useTheme } from "../../themes/ThemeContext";
 

@@ -13,6 +13,11 @@ import { useTheme } from "../../themes/ThemeContext";
 
 // ── 색상 ────────────────────────────────────────────────────
 
+const STEM_COLOR = "#5d8a52";
+const TABLE_TOP  = "#e8ddd0";
+const TABLE_LEG  = "#c8b59a";
+const CELADON    = "#f2ede6";
+
 const FLOWER_COLORS: Record<FlowerType, string> = {
   rose:          "#e74c3c",
   tulip:         "#f06292",
@@ -21,10 +26,6 @@ const FLOWER_COLORS: Record<FlowerType, string> = {
   chrysanthemum: "#f9e79f",
   bouquet:       "#9b59b6",
 };
-const STEM_COLOR = "#5d8a52";
-const TABLE_TOP  = "#e8ddd0";   // 벤치 상판
-const TABLE_LEG  = "#c8b59a";   // 벤치 다리
-const CELADON    = "#f2ede6";   // 백자 항아리 동일
 
 // ── 치수 ────────────────────────────────────────────────────
 
