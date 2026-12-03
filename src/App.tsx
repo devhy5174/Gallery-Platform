@@ -109,7 +109,7 @@ function DevApp() {
 
 function ProdApp() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename="/Gallery-Platform/">
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/create" element={<CreatePage />} />
