@@ -3,6 +3,10 @@ import type { ThemeConfig } from '../types';
 export const colorfulTheme: ThemeConfig = {
   id: 'colorful',
   label: '🎨 컬러풀',
+  fonts: {
+    heading: "'Jua', 'Noto Sans KR', sans-serif",
+    sans:    "'Jua', 'Noto Sans KR', sans-serif",
+  },
   frameColors: [
     '#a080c8', // 보라
     '#6ec4c0', // 민트/틸

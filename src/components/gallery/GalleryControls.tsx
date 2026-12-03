@@ -51,6 +51,8 @@ export default function GalleryControls({
   useEffect(() => { sceneRef.current = scene; }, [scene]);
   const tableViewRef = useRef(tableView);
   useEffect(() => { tableViewRef.current = tableView; }, [tableView]);
+  const artworkIdxRef = useRef(artworkIdx);
+  useEffect(() => { artworkIdxRef.current = artworkIdx; }, [artworkIdx]);
   const pcDestRef = useRef<THREE.Vector3 | null>(null);
   const clickRaycaster = useRef(new THREE.Raycaster());
 
@@ -153,11 +155,24 @@ export default function GalleryControls({
     return () => document.removeEventListener("pointerlockchange", handleChange);
   }, [onLockChange]);
 
-  // 마우스 클릭 — 포인터 락 중 크로스헤어 조준 대상과 상호작용
+  // 마우스 클릭 — 포인터 락 중 크로스헤어 조준 / 투어 모드 마우스 클릭
   useEffect(() => {
-    const onClick = () => {
-      if (!document.pointerLockElement) return;
+    const onClick = (e: MouseEvent) => {
       if (tableViewRef.current) return;
+
+      // 투어 모드 — 포인터 락 없이 마우스 위치로 작품 클릭
+      if (!document.pointerLockElement && artworkIdxRef.current >= 0) {
+        const cam = cameraRef.current;
+        const ndcX = (e.clientX / window.innerWidth) * 2 - 1;
+        const ndcY = -(e.clientY / window.innerHeight) * 2 + 1;
+        clickRaycaster.current.setFromCamera(new THREE.Vector2(ndcX, ndcY), cam);
+        const hits = clickRaycaster.current.intersectObjects(artworkMeshes.current);
+        const hit = hits.find((h) => h.object.userData.artworkId);
+        if (hit) onInteract(hit.object.userData.artworkId as string);
+        return;
+      }
+
+      if (!document.pointerLockElement) return;
       if (lookingAtRef.current === "__guestbook__") {
         document.exitPointerLock();
         onOpenGuestbook();

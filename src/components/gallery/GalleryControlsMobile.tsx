@@ -163,28 +163,29 @@ export default function GalleryControlsMobile({
     (clientX: number, clientY: number) => {
       if (nearDoorRef.current) { onEnterMediaRoom(); return; }
 
-      // 투어 모드 / 테이블 뷰에서는 바닥 탭 이동 잠금 (작품 탭도 차단)
-      if (artworkIdx >= 0 || tableView) return;
-
       const cam = cameraRef.current;
       const ndcX = (clientX / window.innerWidth) * 2 - 1;
       const ndcY = -(clientY / window.innerHeight) * 2 + 1;
       const raycaster = new THREE.Raycaster();
       raycaster.setFromCamera(new THREE.Vector2(ndcX, ndcY), cam);
 
-      // 작품 / 방명록 탭
+      // 작품 탭 — 투어 모드 중에도 작품 상세 팝업 허용
       if (artworkMeshes.current.length > 0) {
         const hits = raycaster.intersectObjects(artworkMeshes.current);
         const hit = hits.find((h) => h.distance < MAX_INTERACT_DIST);
-        if (hit?.object.userData.guestbookId) {
-          onOpenGuestbook();
-          return;
-        }
         if (hit?.object.userData.artworkId) {
           onInteract(hit.object.userData.artworkId as string);
           return;
         }
+        // 방명록은 자유 이동 모드에서만
+        if (hit?.object.userData.guestbookId && artworkIdx < 0 && !tableView) {
+          onOpenGuestbook();
+          return;
+        }
       }
+
+      // 바닥 탭 이동은 자유 이동 모드에서만
+      if (artworkIdx >= 0 || tableView) return;
 
       // 바닥 탭 → 이동 + 리플
       const allHits = raycaster.intersectObjects(sceneRef.current.children, true);
@@ -211,13 +212,13 @@ export default function GalleryControlsMobile({
 
   useEffect(() => {
     const onTouchStart = (e: TouchEvent) => {
-      if (isModalOpen || artworkIdx >= 0 || tableView) return;
+      if (isModalOpen) return;
       Array.from(e.changedTouches).forEach((t) => {
-        // D패드 버튼 위에서 시작된 터치는 drag-look 무시
         const el = document.elementFromPoint(t.clientX, t.clientY);
         if (el?.closest?.("[data-dpad]")) return;
 
         if (lookTouchId.current === null) {
+          // 탭 감지는 모든 모드에서 기록 (투어 모드 작품 클릭 위해)
           lookTouchId.current = t.identifier;
           lookPrev.current = { x: t.clientX, y: t.clientY };
           tapStart.current = { x: t.clientX, y: t.clientY, t: Date.now(), id: t.identifier };
@@ -228,7 +229,7 @@ export default function GalleryControlsMobile({
 
     const onTouchMove = (e: TouchEvent) => {
       e.preventDefault();
-      if (isModalOpen || artworkIdx >= 0 || tableView) return;
+      if (isModalOpen) return;
       Array.from(e.changedTouches).forEach((t) => {
         if (t.identifier !== lookTouchId.current || !lookPrev.current) return;
         const dx = t.clientX - lookPrev.current.x;
@@ -240,14 +241,16 @@ export default function GalleryControlsMobile({
           if (Math.sqrt(tdx * tdx + tdy * tdy) > TAP_MAX_MOVE) {
             tapStart.current = null;
             isDraggingRef.current = true;
-            // 드래그 시작 시 뷰포인트 애니메이션 취소
             vpAnim.current = null;
           }
         }
 
-        euler.current.y += dx * 0.004;
-        euler.current.x += dy * 0.004;
-        euler.current.x = THREE.MathUtils.clamp(euler.current.x, -Math.PI / 3, Math.PI / 3);
+        // 드래그 룩은 자유 이동 모드에서만
+        if (artworkIdx < 0 && !tableView) {
+          euler.current.y += dx * 0.004;
+          euler.current.x += dy * 0.004;
+          euler.current.x = THREE.MathUtils.clamp(euler.current.x, -Math.PI / 3, Math.PI / 3);
+        }
         lookPrev.current = { x: t.clientX, y: t.clientY };
       });
     };
@@ -279,7 +282,7 @@ export default function GalleryControlsMobile({
       document.removeEventListener("touchmove", onTouchMove);
       document.removeEventListener("touchend", onTouchEnd);
     };
-  }, [handleTap, isModalOpen, artworkIdx, tableView]);
+  }, [handleTap, isModalOpen, artworkIdx, tableView, euler]);
 
   useFrame(({ scene }, delta) => {
     // 작품 + 방명록 책 메시 수집

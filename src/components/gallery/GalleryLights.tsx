@@ -10,6 +10,7 @@ import * as THREE from "three";
 import { ROOM } from "./constants";
 import { useTheme } from "../../themes/ThemeContext";
 import type { ThemeLights } from "../../themes/types";
+import type { ArtworkData } from "./artworkData";
 
 const H = ROOM.height; // 4.5
 
@@ -238,57 +239,84 @@ function CoveLights({ lights }: { lights: ThemeLights }) {
   );
 }
 
-export default function GalleryLights() {
+export default function GalleryLights({ artworks = [] }: { artworks?: ArtworkData[] }) {
   const { lights, decor } = useTheme();
   const ceilY = H - 0.1;
-  const artZs: [number, number, number][] = [[7, 0, 0], [1, 0, 0], [-5, 0, 0]];
 
   if (lights.mode === 'cove') return <CoveLights lights={lights} />;
+
+  const leftAws  = artworks.filter(aw => aw.id.startsWith('left-'));
+  const rightAws = artworks.filter(aw => aw.id.startsWith('right-'));
+  const frontAws = artworks.filter(aw => aw.id.startsWith('front-'));
+  const backAws  = artworks.filter(aw => aw.id.startsWith('back-'));
 
   return (
     <>
       <ambientLight intensity={lights.ambientIntensity} color={lights.ambientColor} />
       <hemisphereLight args={[lights.hemisphereColor, "#c9a87c", 0.25]} />
 
-      {/* ── 왼쪽 레일 스팟 (x=-2.5) → 왼쪽 벽 작품 조준 ── */}
-      {artZs.map(([z]) => (
-        <RailSpot key={`l${z}`} position={[-2.5, ceilY, z]} targetPos={[-5.93, 2.1, z]} tiltDir={1} housingColor={decor.lightHousing} />
-      ))}
-      {artZs.map(([z]) => (
-        <RailSpot key={`r${z}`} position={[2.5, ceilY, z]} targetPos={[5.93, 2.1, z]} tiltDir={-1} housingColor={decor.lightHousing} />
-      ))}
-
-      {([10, -9] as const).map((z) => (
-        <Fragment key={z}>
-          <DecorLight position={[-2.5, ceilY, z]} tiltDir={1} housingColor={decor.lightHousing} />
-          <DecorLight position={[2.5, ceilY, z]} tiltDir={-1} housingColor={decor.lightHousing} />
-        </Fragment>
-      ))}
-
-      <BackWallSpot position={[-2.5, ceilY, -10]} targetPos={[-1.2, 1.85, -12.9]} housingColor={decor.lightHousing} />
-      <BackWallSpot position={[0,    ceilY, -10]} targetPos={[0,    1.85, -12.9]} housingColor={decor.lightHousing} />
-      <BackWallSpot position={[2.5,  ceilY, -10]} targetPos={[1.2,  1.85, -12.9]} housingColor={decor.lightHousing} />
-      <BackWallSpot position={[-3.8, ceilY, -10]} targetPos={[-3.8, 2.1, -12.9]} intensity={45} housingColor={decor.lightHousing} />
-      <BackWallSpot position={[3.8,  ceilY, -10]} targetPos={[3.8,  2.1, -12.9]} intensity={45} housingColor={decor.lightHousing} />
-      <BackWallSpot reverse position={[-3.5, ceilY, 10]} targetPos={[-3.5, 2.1, 12.9]} housingColor={decor.lightHousing} />
-      <BackWallSpot reverse position={[0,    ceilY, 10]} targetPos={[0,    2.1, 12.9]} housingColor={decor.lightHousing} />
-      <BackWallSpot reverse position={[3.5,  ceilY, 10]} targetPos={[3.5,  2.1, 12.9]} housingColor={decor.lightHousing} />
-
-      {[9, 2, -7].map((z) => (
-        <pointLight
-          key={`c${z}`}
-          position={[0, ceilY, z]}
-          intensity={lights.pointIntensity}
-          distance={11}
-          color={lights.pointColor}
+      {/* ── 왼쪽 벽 — 작품 위치에 맞춰 레일 스팟 ── */}
+      {leftAws.map(aw => (
+        <RailSpot
+          key={aw.id}
+          position={[-2.5, ceilY, aw.position[2]]}
+          targetPos={aw.position}
+          tiltDir={1}
+          housingColor={decor.lightHousing}
         />
       ))}
-      <pointLight
-        position={[0, ceilY, 0]}
-        intensity={lights.pointIntensity + 4}
-        distance={4.5}
-        color={lights.pointColor}
-      />
+
+      {/* ── 오른쪽 벽 ── */}
+      {rightAws.map(aw => (
+        <RailSpot
+          key={aw.id}
+          position={[2.5, ceilY, aw.position[2]]}
+          targetPos={aw.position}
+          tiltDir={-1}
+          housingColor={decor.lightHousing}
+        />
+      ))}
+
+      {/* ── 앞벽 ── */}
+      {frontAws.map(aw => (
+        <BackWallSpot
+          key={aw.id}
+          reverse
+          position={[aw.position[0], ceilY, 10]}
+          targetPos={aw.position}
+          housingColor={decor.lightHousing}
+        />
+      ))}
+
+      {/* ── 뒷벽 ── */}
+      {backAws.map(aw => {
+        if (aw.id === 'back-main') {
+          // 대형 작품은 좌/중/우 3개 스팟으로 고르게 비춤
+          const [ax, ay, az] = aw.position;
+          return (
+            <Fragment key={aw.id}>
+              <BackWallSpot position={[ax - 1.1, ceilY, -10]} targetPos={[ax - 1.1, ay, az]} housingColor={decor.lightHousing} />
+              <BackWallSpot position={[ax,       ceilY, -10]} targetPos={aw.position}         housingColor={decor.lightHousing} />
+              <BackWallSpot position={[ax + 1.1, ceilY, -10]} targetPos={[ax + 1.1, ay, az]} housingColor={decor.lightHousing} />
+            </Fragment>
+          );
+        }
+        return (
+          <BackWallSpot
+            key={aw.id}
+            position={[aw.position[0], ceilY, -10]}
+            targetPos={aw.position}
+            intensity={45}
+            housingColor={decor.lightHousing}
+          />
+        );
+      })}
+
+      {/* ── 중앙 채움 포인트 라이트 (전체 공간 기본 밝기) ── */}
+      {[-8, -1, 6].map((z) => (
+        <pointLight key={`c${z}`} position={[0, ceilY, z]} intensity={lights.pointIntensity} distance={12} color={lights.pointColor} />
+      ))}
+      <pointLight position={[0, ceilY, 0]} intensity={lights.pointIntensity + 4} distance={5} color={lights.pointColor} />
     </>
   );
 }

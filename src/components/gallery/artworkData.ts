@@ -13,4 +13,9 @@ export interface ArtworkData {
   description: string;
   artType: ArtType;  // 이미지 없을 때 폴백 드로잉용
   imageUrl?: string; // blob URL (업로드 이미지)
+  // assignSlots()에서 벽면 균등 배분 계산 후 채워짐
+  position: [number, number, number];
+  rotation: [number, number, number];
+  maxW: number;
+  maxH: number;
 }

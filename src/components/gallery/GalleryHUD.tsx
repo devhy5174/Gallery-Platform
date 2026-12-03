@@ -73,6 +73,7 @@ export default function GalleryHUD({
   onLeaveTable,
 }: Props) {
   const [navOpen, setNavOpen] = useState(false);
+  const [mobileIntroShown, setMobileIntroShown] = useState(false);
   const handleExit = () => {
     if (document.pointerLockElement) document.exitPointerLock();
     onExit();
@@ -99,7 +100,41 @@ export default function GalleryHUD({
   if (isMobile) {
     return (
       <>
-        {!isModalOpen && (
+        {/* 모바일 입장 안내 오버레이 */}
+        {!mobileIntroShown && !isModalOpen && (
+          <div className="gallery-overlay">
+            <div className="gallery-overlay__inner">
+              <div className="gallery-overlay__icon" aria-hidden="true">
+                {/* 손가락 터치 아이콘 */}
+                <svg width="32" height="40" viewBox="0 0 32 40" fill="none">
+                  <path d="M16 4C13.8 4 12 5.8 12 8V20C10.4 19.2 8.4 19.6 7.2 21C6 22.4 6 24.4 7.2 25.6L14.4 34C15.6 35.4 17.4 36 19.2 36H23.2C26 36 28 34 28 31.2V18C28 15.8 26.2 14 24 14C23.6 14 23.2 14.1 22.8 14.2C22.4 12.9 21.3 11.8 20 11.4V8C20 5.8 18.2 4 16 4Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+              </div>
+              <p className="gallery-overlay__title">터치하여 관람 시작</p>
+              <p className="gallery-overlay__hint">
+                화면 탭 — 해당 위치로 이동
+                <br />
+                드래그 — 시점 전환
+                <br />
+                작품 탭 — 상세 감상
+              </p>
+              <button
+                className="gallery-overlay__tour-btn btn btn-primary"
+                onClick={() => setMobileIntroShown(true)}
+              >
+                전시회 둘러보기
+              </button>
+              <button
+                className="gallery-overlay__exit btn btn-outline"
+                onClick={() => { setMobileIntroShown(true); handleExit(); }}
+              >
+                ← 입장 화면으로
+              </button>
+            </div>
+          </div>
+        )}
+
+        {!isModalOpen && mobileIntroShown && (
           <>
             {/* 상단 좌측: 나가기 / 투어 종료 */}
             <button

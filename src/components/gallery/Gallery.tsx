@@ -121,7 +121,7 @@ export default function Gallery({ artworks, exhibitionTitle, onExit, onEnterMedi
         }}
         gl={{ antialias: true }}
       >
-        <GalleryLights />
+        <GalleryLights artworks={artworks} />
         <GalleryRoom />
         <GalleryArtworks artworks={artworks} exhibitionTitle={exhibitionTitle} />
         <GalleryFlowerTable flowers={flowers} />

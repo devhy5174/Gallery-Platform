@@ -26,6 +26,8 @@
   background: rgba(247, 243, 235, 0.72);
   backdrop-filter: blur(4px);
   z-index: 20;
+  padding: 20px;
+  overflow-y: auto;
 }
 
 .gallery-overlay__inner {
@@ -39,6 +41,7 @@
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
   text-align: center;
+  width: 100%;
   max-width: 360px;
 }
 
@@ -80,6 +83,66 @@
   font-size: 15px;
   padding: 12px 32px;
   letter-spacing: 0.5px;
+  width: 100%;
+}
+
+/* ── 좁은 세로 화면 (모바일 세로) ── */
+@media (max-width: 420px) {
+  .gallery-overlay__inner {
+    padding: 28px 24px;
+    gap: 10px;
+  }
+  .gallery-overlay__title {
+    font-size: 18px;
+  }
+  .gallery-overlay__tour-btn {
+    margin-top: 8px;
+    padding: 11px 24px;
+  }
+}
+
+/* ── 가로 모드 (모바일 landscape) ── */
+@media (orientation: landscape) and (max-height: 520px) {
+  .gallery-overlay {
+    align-items: flex-start;
+    padding: 12px 20px;
+  }
+  .gallery-overlay__inner {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 18px 24px;
+    gap: 8px;
+    max-width: 560px;
+  }
+  .gallery-overlay__icon {
+    display: none;
+  }
+  .gallery-overlay__title {
+    font-size: 16px;
+    width: 100%;
+    margin-bottom: 0;
+  }
+  .gallery-overlay__hint {
+    font-size: 12px;
+    line-height: 1.6;
+    width: 100%;
+  }
+  .gallery-overlay__tour-btn {
+    margin-top: 4px;
+    margin-bottom: 0;
+    padding: 9px 20px;
+    font-size: 13px;
+    flex: 1;
+    min-width: 140px;
+  }
+  .gallery-overlay__exit {
+    margin-top: 0;
+    padding: 9px 20px;
+    font-size: 12px;
+    flex: 1;
+    min-width: 120px;
+  }
 }
 
 /* ========================================

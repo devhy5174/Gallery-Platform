@@ -47,11 +47,18 @@ export interface ThemeDecor {
   lightHousing: string;   // 조명 하우징
 }
 
+export interface ThemeFonts {
+  heading: string;  // canvas ctx.font에 쓸 폰트 패밀리 문자열
+  sans: string;
+}
+
 export interface ThemeConfig {
   id: ThemeId;
   label: string;
   /** 작품 액자 색 — 순서대로 반복 (없으면 frameWood 단일 색) */
   frameColors?: string[];
+  /** 뒷벽 사인 등 CanvasTexture 텍스트용 폰트 (없으면 기본값 사용) */
+  fonts?: ThemeFonts;
   room: ThemeRoom;
   lights: ThemeLights;
   decor: ThemeDecor;

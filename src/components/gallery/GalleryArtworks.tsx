@@ -3,36 +3,15 @@
  * 갤러리 액자 배치 — 사용자 업로드 작품을 12 슬롯에 자동 배치
  */
 
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useState, useEffect, useCallback } from "react";
 import * as THREE from "three";
 import { createArtTexture } from "./artDrawings";
 import { COLORS } from "./constants";
 import type { ArtworkData } from "./artworkData";
 import { useTheme } from "../../themes/ThemeContext";
 
-// ─── 슬롯 위치 정의 ──────────────────────────────────────────────
-
-interface SlotConfig {
-  position: [number, number, number];
-  rotation: [number, number, number];
-  maxW: number;
-  maxH: number;
-}
-
-const SLOT_CONFIGS: Record<string, SlotConfig> = {
-  "left-7":       { position: [-5.93, 2.1, 7],     rotation: [0,  Math.PI / 2, 0], maxW: 1.4, maxH: 1.4 },
-  "left-1":       { position: [-5.93, 2.1, 1],     rotation: [0,  Math.PI / 2, 0], maxW: 1.4, maxH: 1.4 },
-  "left-n5":      { position: [-5.93, 2.1, -5],    rotation: [0,  Math.PI / 2, 0], maxW: 1.4, maxH: 1.4 },
-  "right-7":      { position: [ 5.93, 2.1, 7],     rotation: [0, -Math.PI / 2, 0], maxW: 1.4, maxH: 1.4 },
-  "right-1":      { position: [ 5.93, 2.1, 1],     rotation: [0, -Math.PI / 2, 0], maxW: 1.4, maxH: 1.4 },
-  "right-n5":     { position: [ 5.93, 2.1, -5],    rotation: [0, -Math.PI / 2, 0], maxW: 1.4, maxH: 1.4 },
-  "front-1":      { position: [-3.5,  2.1, 12.9],  rotation: [0, Math.PI, 0],      maxW: 1.4, maxH: 1.4 },
-  "front-2":      { position: [ 0,    2.1, 12.9],  rotation: [0, Math.PI, 0],      maxW: 1.4, maxH: 1.4 },
-  "front-3":      { position: [ 3.5,  2.1, 12.9],  rotation: [0, Math.PI, 0],      maxW: 1.4, maxH: 1.4 },
-  "back-left-1":  { position: [-3.8,  1.85, -12.9], rotation: [0, 0, 0],           maxW: 1.4, maxH: 1.4 },
-  "back-right-1": { position: [ 3.8,  1.85, -12.9], rotation: [0, 0, 0],           maxW: 1.4, maxH: 1.4 },
-  "back-main":    { position: [ 0,    1.5,  -12.9], rotation: [0, 0, 0],           maxW: 2.4, maxH: 2.6 },
-};
+// 슬롯 위치/회전/크기는 assignSlots()에서 ArtworkData에 직접 주입됨
+// (벽면별 균등 배분 계산 → slotMapper.ts)
 
 function computeFrameSize(ratio: number, maxW: number, maxH: number): [number, number] {
   if (ratio >= maxW / maxH) {
@@ -44,10 +23,7 @@ function computeFrameSize(ratio: number, maxW: number, maxH: number): [number, n
 // ─── 단일 액자 ───────────────────────────────────────────────────
 
 function ArtFrame({ artwork, frameColor }: { artwork: ArtworkData; frameColor: string }) {
-  const slot = SLOT_CONFIGS[artwork.id];
-  if (!slot) return null;
-
-  const { position, rotation, maxW, maxH } = slot;
+  const { position, rotation, maxW, maxH } = artwork;
   const frameT = 0.055;
   const frameD = 0.07;
 
@@ -100,18 +76,22 @@ function ArtFrame({ artwork, frameColor }: { artwork: ArtworkData; frameColor: s
 // ─── 뒷벽 사인 (전시 제목 표시) ─────────────────────────────────
 
 export function BackWallSign({ title }: { title: string }) {
-  const signTexture = useMemo(() => {
+  const theme = useTheme();
+  const headingFont = theme.fonts?.heading ?? "Georgia, serif";
+  const sansFont    = theme.fonts?.sans    ?? "sans-serif";
+
+  const buildTexture = useCallback(() => {
     const canvas = document.createElement("canvas");
     canvas.width = 1024;
     canvas.height = 320;
     const ctx = canvas.getContext("2d")!;
     ctx.clearRect(0, 0, 1024, 320);
 
-    ctx.font = "500 68px Georgia, serif";
+    const displayTitle = title.length > 20 ? title.slice(0, 20) + "…" : title;
+
+    ctx.font = `500 68px ${headingFont}`;
     ctx.fillStyle = "#292724";
     ctx.textAlign = "center";
-    // 긴 제목은 말줄임
-    const displayTitle = title.length > 20 ? title.slice(0, 20) + "…" : title;
     ctx.fillText(displayTitle, 490, 110);
 
     ctx.fillStyle = "#a64b3c";
@@ -119,7 +99,7 @@ export function BackWallSign({ title }: { title: string }) {
     ctx.arc(870, 78, 28, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = "#f8f4ed";
-    ctx.font = "bold 26px serif";
+    ctx.font = `bold 26px ${headingFont}`;
     ctx.fillText("전", 870, 88);
 
     ctx.strokeStyle = "#a0896e";
@@ -129,13 +109,23 @@ export function BackWallSign({ title }: { title: string }) {
     ctx.lineTo(760, 148);
     ctx.stroke();
 
-    ctx.font = "400 36px sans-serif";
+    ctx.font = `400 36px ${sansFont}`;
     ctx.fillStyle = "#8b7360";
     ctx.textAlign = "center";
     ctx.fillText("온라인 전시관", 512, 220);
 
     return new THREE.CanvasTexture(canvas);
-  }, [title]);
+  }, [title, headingFont, sansFont]);
+
+  const [signTexture, setSignTexture] = useState<THREE.CanvasTexture>(() => buildTexture());
+
+  useEffect(() => {
+    // 폰트 로드 완료 후 재렌더링 (Google Fonts 비동기 로딩 대응)
+    document.fonts.ready.then(() => {
+      const tex = buildTexture();
+      setSignTexture((prev) => { prev.dispose(); return tex; });
+    });
+  }, [buildTexture]);
 
   return (
     <mesh position={[0, 3.1, -12.97]}>
